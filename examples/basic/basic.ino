@@ -7,6 +7,7 @@
 #include <esp_sntp.h>
 #include <time.h>
 #include <JsonListener.h>
+#include <open_meteoapi.h>
 #include <NetworkClientSecure.h>
 #include <ssl_client.h>
 #include <WiFiClientSecure.h>
