@@ -131,8 +131,8 @@ Date: 2026-12-13<br>
 Weather code: 61 | Temperature maximum: 8.7 | Temperature minimum: 4.5 | Apparent temperature maximum: 5.6 | Apparent temperature minimum: 0.5 | Sunrise: 2026-12-13T08:37 | Sunset: 2026-12-13T16:38 | Rain sum: 3.8 | Snowfall sum: 0.0 | Wind speed maximum: 21.6 | Wind gusts maximum: 38.2 | Wind direction dominant: 247.0 | Moon phase: 0.13 | Moonrise: 2026-12-13T11:44 | <br>
 Date: 2026-12-14<br>
 Weather code: 3 | Temperature maximum: 10.1 | Temperature minimum: 4.4 | Apparent temperature maximum: 7.2 | Apparent temperature minimum: 1.4 | Sunrise: 2026-12-14T08:38 | Sunset: 2026-12-14T16:38 | Rain sum: 0.0 | Snowfall sum: 0.0 | Wind speed maximum: 18.6 | Wind gusts maximum: 34.6 | Wind direction dominant: 222.0 | Moon phase: 0.16 | Moonrise: 2026-12-14T12:00 | <br>
-Starting current weather request...<br>
 
+Starting current weather request...<br>
 Current weather request returned after 1168 ms<br>
 --- Current weather ---<br>
 Temperature: 4.0 | Relative humidity: 97 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | <br>
