@@ -122,43 +122,148 @@ private:
     uint8_t _arrayIndex = 0;
     uint8_t _timeCount = 0;
 
+    //void assignCurrent(const String& key, const String& value) {
+    //    OpenMeteoCurrentData* d = static_cast<OpenMeteoCurrentData*>(_output);
+    //    if (key == "time") copyString(d->time, sizeof(d->time), value);
+    //    else if (key == "temperature_2m") d->temperature = parseFloatValue(value);
+    //    else if (key == "weather_code") d->weatherCode = parseIntValue(value);
+    //    else if (key == "rain") d->rain = parseFloatValue(value);
+    //    else if (key == "snowfall") d->snowfall = parseFloatValue(value);
+    //    else if (key == "relative_humidity_2m") d->relativeHumidity = parseFloatValue(value);
+    //}
     void assignCurrent(const String& key, const String& value) {
         OpenMeteoCurrentData* d = static_cast<OpenMeteoCurrentData*>(_output);
         if (key == "time") copyString(d->time, sizeof(d->time), value);
         else if (key == "temperature_2m") d->temperature = parseFloatValue(value);
-        else if (key == "weather_code") d->weatherCode = parseIntValue(value);
-        else if (key == "rain") d->rain = parseFloatValue(value);
-        else if (key == "snowfall") d->snowfall = parseFloatValue(value);
         else if (key == "relative_humidity_2m") d->relativeHumidity = parseFloatValue(value);
+        else if (key == "apparent_temperature") d->apparentTemperature = parseFloatValue(value);
+        else if (key == "is_day") d->isDay = parseIntValue(value);
+        else if (key == "precipitation") d->precipitation = parseFloatValue(value);
+        else if (key == "rain") d->rain = parseFloatValue(value);
+        else if (key == "showers") d->showers = parseFloatValue(value);
+        else if (key == "snowfall") d->snowfall = parseFloatValue(value);
+        else if (key == "snow_depth") d->snowDepth = parseFloatValue(value);
+        else if (key == "weather_code") d->weatherCode = parseIntValue(value);
+        else if (key == "cloud_cover") d->cloudCover = parseFloatValue(value);
+        else if (key == "pressure_msl") d->pressureMsl = parseFloatValue(value);
+        else if (key == "surface_pressure") d->surfacePressure = parseFloatValue(value);
+        else if (key == "wind_speed_10m") d->windSpeed = parseFloatValue(value);
+        else if (key == "wind_direction_10m") d->windDirection = parseFloatValue(value);
+        else if (key == "wind_gusts_10m") d->windGusts = parseFloatValue(value);
     }
 
+    //void assignArray(const String& key, uint8_t i, const String& value) {
+    //    if (_kind == KIND_DAILY) {
+    //        OpenMeteoDailyData* d = static_cast<OpenMeteoDailyData*>(_output);
+    //        if (key == "time") copyString(d[i].date, sizeof(d[i].date), value);
+    //        else if (key == "temperature_2m_min") d[i].temperatureMin = parseFloatValue(value);
+    //        else if (key == "temperature_2m_max") d[i].temperatureMax = parseFloatValue(value);
+    //        else if (key == "sunrise") copyString(d[i].sunrise, sizeof(d[i].sunrise), value);
+    //        else if (key == "sunset") copyString(d[i].sunset, sizeof(d[i].sunset), value);
+    //        else if (key == "rain_sum") d[i].rainSum = parseFloatValue(value);
+    //        else if (key == "snowfall_sum") d[i].snowfallSum = parseFloatValue(value);
+    //        else if (key == "wind_gusts_10m_max") d[i].windGustsMax = parseFloatValue(value);
+    //        else if (key == "wind_speed_10m_max") d[i].windSpeedMax = parseFloatValue(value);
+    //        else if (key == "moon_phase") d[i].moonPhase = parseFloatValue(value);
+    //        else if (key == "wind_direction_10m_dominant") d[i].windDirectionDominant = parseFloatValue(value);
+    //        else if (key == "apparent_temperature_max") d[i].apparentTemperatureMax = parseFloatValue(value);
+    //        else if (key == "apparent_temperature_min") d[i].apparentTemperatureMin = parseFloatValue(value);
+    //        else if (key == "moonrise") copyString(d[i].moonrise, sizeof(d[i].moonrise), value);
+    //        else if (key == "weather_code") d[i].weatherCode = parseIntValue(value);
+    //    }
+    //    else {
+    //        OpenMeteoHourlyData* d = static_cast<OpenMeteoHourlyData*>(_output);
+    //        if (key == "time") copyString(d[i].time, sizeof(d[i].time), value);
+    //        else if (key == "temperature_2m") d[i].temperature = parseFloatValue(value);
+    //        else if (key == "weather_code") d[i].weatherCode = parseIntValue(value);
+    //        else if (key == "rain") d[i].rain = parseFloatValue(value);
+    //        else if (key == "snowfall") d[i].snowfall = parseFloatValue(value);
+    //        else if (key == "relative_humidity_2m") d[i].relativeHumidity = parseFloatValue(value);
+    //        else if (key == "wind_speed_10m") d[i].windSpeed = parseFloatValue(value);
+    //    }
+    //}
     void assignArray(const String& key, uint8_t i, const String& value) {
         if (_kind == KIND_DAILY) {
             OpenMeteoDailyData* d = static_cast<OpenMeteoDailyData*>(_output);
             if (key == "time") copyString(d[i].date, sizeof(d[i].date), value);
-            else if (key == "temperature_2m_min") d[i].temperatureMin = parseFloatValue(value);
+            else if (key == "weather_code") d[i].weatherCode = parseIntValue(value);
             else if (key == "temperature_2m_max") d[i].temperatureMax = parseFloatValue(value);
-            else if (key == "sunrise") copyString(d[i].sunrise, sizeof(d[i].sunrise), value);
-            else if (key == "sunset") copyString(d[i].sunset, sizeof(d[i].sunset), value);
-            else if (key == "rain_sum") d[i].rainSum = parseFloatValue(value);
-            else if (key == "snowfall_sum") d[i].snowfallSum = parseFloatValue(value);
-            else if (key == "wind_gusts_10m_max") d[i].windGustsMax = parseFloatValue(value);
-            else if (key == "wind_speed_10m_max") d[i].windSpeedMax = parseFloatValue(value);
-            else if (key == "moon_phase") d[i].moonPhase = parseFloatValue(value);
-            else if (key == "wind_direction_10m_dominant") d[i].windDirectionDominant = parseFloatValue(value);
+            else if (key == "temperature_2m_min") d[i].temperatureMin = parseFloatValue(value);
             else if (key == "apparent_temperature_max") d[i].apparentTemperatureMax = parseFloatValue(value);
             else if (key == "apparent_temperature_min") d[i].apparentTemperatureMin = parseFloatValue(value);
+            else if (key == "sunrise") copyString(d[i].sunrise, sizeof(d[i].sunrise), value);
+            else if (key == "sunset") copyString(d[i].sunset, sizeof(d[i].sunset), value);
+            else if (key == "daylight_duration") d[i].daylightDuration = parseFloatValue(value);
+            else if (key == "sunshine_duration") d[i].sunshineDuration = parseFloatValue(value);
+            else if (key == "rain_sum") d[i].rainSum = parseFloatValue(value);
+            else if (key == "snowfall_sum") d[i].snowfallSum = parseFloatValue(value);
+            else if (key == "precipitation_sum") d[i].precipitationSum = parseFloatValue(value);
+            else if (key == "showers_sum") d[i].showersSum = parseFloatValue(value);
+            else if (key == "precipitation_hours") d[i].precipitationHours = parseFloatValue(value);
+            else if (key == "precipitation_probability_max") d[i].precipitationProbabilityMax = parseFloatValue(value);
+            else if (key == "precipitation_probability_mean") d[i].precipitationProbabilityMean = parseFloatValue(value);
+            else if (key == "shortwave_radiation_sum") d[i].shortwaveRadiationSum = parseFloatValue(value);
+            else if (key == "et0_fao_evapotranspiration") d[i].et0FaoEvapotranspiration = parseFloatValue(value);
+            else if (key == "uv_index_max") d[i].uvIndexMax = parseFloatValue(value);
+            else if (key == "uv_index_clear_sky_max") d[i].uvIndexClearSkyMax = parseFloatValue(value);
+            else if (key == "wind_speed_10m_max") d[i].windSpeedMax = parseFloatValue(value);
+            else if (key == "wind_gusts_10m_max") d[i].windGustsMax = parseFloatValue(value);
+            else if (key == "wind_direction_10m_dominant") d[i].windDirectionDominant = parseFloatValue(value);
+            else if (key == "moon_phase") d[i].moonPhase = parseFloatValue(value);
             else if (key == "moonrise") copyString(d[i].moonrise, sizeof(d[i].moonrise), value);
-            else if (key == "weather_code") d[i].weatherCode = parseIntValue(value);
+            else if (key == "moonset") copyString(d[i].moonset, sizeof(d[i].moonset), value);
         }
         else {
             OpenMeteoHourlyData* d = static_cast<OpenMeteoHourlyData*>(_output);
             if (key == "time") copyString(d[i].time, sizeof(d[i].time), value);
             else if (key == "temperature_2m") d[i].temperature = parseFloatValue(value);
-            else if (key == "weather_code") d[i].weatherCode = parseIntValue(value);
-            else if (key == "rain") d[i].rain = parseFloatValue(value);
-            else if (key == "snowfall") d[i].snowfall = parseFloatValue(value);
             else if (key == "relative_humidity_2m") d[i].relativeHumidity = parseFloatValue(value);
+            else if (key == "dew_point_2m") d[i].dewPoint = parseFloatValue(value);
+            else if (key == "apparent_temperature") d[i].apparentTemperature = parseFloatValue(value);
+            else if (key == "precipitation_probability") d[i].precipitationProbability = parseFloatValue(value);
+            else if (key == "precipitation") d[i].precipitation = parseFloatValue(value);
+            else if (key == "rain") d[i].rain = parseFloatValue(value);
+            else if (key == "showers") d[i].showers = parseFloatValue(value);
+            else if (key == "snowfall") d[i].snowfall = parseFloatValue(value);
+            else if (key == "snow_depth") d[i].snowDepth = parseFloatValue(value);
+            else if (key == "weather_code") d[i].weatherCode = parseIntValue(value);
+            else if (key == "pressure_msl") d[i].pressureMsl = parseFloatValue(value);
+            else if (key == "surface_pressure") d[i].surfacePressure = parseFloatValue(value);
+            else if (key == "cloud_cover") d[i].cloudCover = parseFloatValue(value);
+            else if (key == "cloud_cover_low") d[i].cloudCoverLow = parseFloatValue(value);
+            else if (key == "cloud_cover_mid") d[i].cloudCoverMid = parseFloatValue(value);
+            else if (key == "cloud_cover_high") d[i].cloudCoverHigh = parseFloatValue(value);
+            else if (key == "visibility") d[i].visibility = parseFloatValue(value);
+            else if (key == "evapotranspiration") d[i].evapotranspiration = parseFloatValue(value);
+            else if (key == "et0_fao_evapotranspiration") d[i].et0FaoEvapotranspiration = parseFloatValue(value);
+            else if (key == "vapour_pressure_deficit") d[i].vapourPressureDeficit = parseFloatValue(value);
+            else if (key == "wind_speed_10m") d[i].windSpeed = parseFloatValue(value);
+            else if (key == "wind_speed_80m") d[i].windSpeed80m = parseFloatValue(value);
+            else if (key == "wind_speed_120m") d[i].windSpeed120m = parseFloatValue(value);
+            else if (key == "wind_speed_180m") d[i].windSpeed180m = parseFloatValue(value);
+            else if (key == "wind_direction_10m") d[i].windDirection = parseFloatValue(value);
+            else if (key == "wind_direction_80m") d[i].windDirection80m = parseFloatValue(value);
+            else if (key == "wind_direction_120m") d[i].windDirection120m = parseFloatValue(value);
+            else if (key == "wind_direction_180m") d[i].windDirection180m = parseFloatValue(value);
+            else if (key == "wind_gusts_10m") d[i].windGusts = parseFloatValue(value);
+            else if (key == "is_day") d[i].isDay = parseIntValue(value);
+            else if (key == "shortwave_radiation") d[i].shortwaveRadiation = parseFloatValue(value);
+            else if (key == "direct_radiation") d[i].directRadiation = parseFloatValue(value);
+            else if (key == "diffuse_radiation") d[i].diffuseRadiation = parseFloatValue(value);
+            else if (key == "direct_normal_irradiance") d[i].directNormalIrradiance = parseFloatValue(value);
+            else if (key == "global_tilted_irradiance") d[i].globalTiltedIrradiance = parseFloatValue(value);
+            else if (key == "terrestrial_radiation") d[i].terrestrialRadiation = parseFloatValue(value);
+            else if (key == "uv_index") d[i].uvIndex = parseFloatValue(value);
+            else if (key == "uv_index_clear_sky") d[i].uvIndexClearSky = parseFloatValue(value);
+            else if (key == "soil_temperature_0cm") d[i].soilTemperature0cm = parseFloatValue(value);
+            else if (key == "soil_temperature_6cm") d[i].soilTemperature6cm = parseFloatValue(value);
+            else if (key == "soil_temperature_18cm") d[i].soilTemperature18cm = parseFloatValue(value);
+            else if (key == "soil_temperature_54cm") d[i].soilTemperature54cm = parseFloatValue(value);
+            else if (key == "soil_moisture_0_to_1cm") d[i].soilMoisture0To1cm = parseFloatValue(value);
+            else if (key == "soil_moisture_1_to_3cm") d[i].soilMoisture1To3cm = parseFloatValue(value);
+            else if (key == "soil_moisture_3_to_9cm") d[i].soilMoisture3To9cm = parseFloatValue(value);
+            else if (key == "soil_moisture_9_to_27cm") d[i].soilMoisture9To27cm = parseFloatValue(value);
+            else if (key == "soil_moisture_27_to_81cm") d[i].soilMoisture27To81cm = parseFloatValue(value);
         }
     }
 };

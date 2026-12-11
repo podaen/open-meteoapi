@@ -14,7 +14,7 @@ namespace OpenMeteoConfig {
     static const char* const TIME_FORMAT = "iso8601";
     static const uint8_t FORECAST_DAYS = 7;
     static const uint8_t PAST_DAYS = 0;
-    static const uint8_t HOURLY_COUNT = 5;   // max 48
+    static const uint8_t HOURLY_COUNT = 12;   // max 48
 
     // Units and optional API selections
     static const char* const TEMPERATURE_UNIT = "celsius";
@@ -70,7 +70,7 @@ namespace OpenMeteoConfig {
         { "evapotranspiration", false },
         { "et0_fao_evapotranspiration", false },
         { "vapour_pressure_deficit", false },
-        { "wind_speed_10m", false },
+        { "wind_speed_10m", true },
         { "wind_speed_80m", false },
         { "wind_speed_120m", false },
         { "wind_speed_180m", false },
