@@ -2,6 +2,11 @@
 
 This is a non-blocking library to get the weather data hourly, daily and current, and the time, date and day. The required data can be adapted in the open_meteoapi_config.h header file located in the /src folder. Please use fetching as in the example to avoid overloading the server. For heavily tasks you can choose from [subscription plan](https://open-meteo.com/en/pricing). 
 
+Uses 
+- currentData.temperature
+- hourlyData[i].temperature
+- dailyData[i].temperatureMax
+
 ## How to install
 
 1. Install the `JsonStreamingParser` dependency from https://github.com/podaen/json-streaming-parser, download and install it as a ZIP library.
