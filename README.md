@@ -87,14 +87,20 @@ Open the [Open-Meteo Weather Forecast API docs](https://open-meteo.com/en/docs).
 
 The API docs list the available hourly and daily variables. To find meanings for `weather_code`, scroll down to **Weather variable documentation → WMO Weather interpretation codes (WW)**. The API returns a number; the table maps it to a description such as `0 = Clear sky`, `3 = Overcast`, `61 = Slight rain`, or `95 = Thunderstorm`. For the complete and current table, use the [WMO weather-code table in the API docs](https://open-meteo.com/en/docs).
 
+
+
 The output from the example sketch looks like this for the data structs (advanced example):
+
+
 
 Port open<br>
 Connecting....WiFi connected, IP: 192.168.0.145<br>
+
 Starting current weather request...<br>
 Current weather request returned after 1216 ms<br>
 --- Current weather ---<br>
 Temperature: 4.0 | Relative humidity: 97 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | <br>
+
 Starting hourly request...<br>
 Hourly request returned after 1181 ms<br>
 --- Hourly forecast ---<br>
@@ -110,6 +116,7 @@ Time: 2026-12-12T04:00<br>
 Temperature: 4.9 | Relative humidity: 95 | Rain: 0.2 | Snowfall: 0.0 | Weather code: 51 | Wind speed: 12.2 | <br>
 Time: 2026-12-12T05:00<br>
 Temperature: 4.1 | Relative humidity: 94 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | Wind speed: 12.2 | <br>
+
 Starting daily request...<br>
 Daily request returned after 1189 ms<br>
 --- Daily forecast ---<br>
@@ -120,6 +127,7 @@ Weather code: 61 | Temperature maximum: 8.7 | Temperature minimum: 4.5 | Apparen
 Date: 2026-12-14<br>
 Weather code: 3 | Temperature maximum: 10.1 | Temperature minimum: 4.4 | Apparent temperature maximum: 7.2 | Apparent temperature minimum: 1.4 | Sunrise: 2026-12-14T08:38 | Sunset: 2026-12-14T16:38 | Rain sum: 0.0 | Snowfall sum: 0.0 | Wind speed maximum: 18.6 | Wind gusts maximum: 34.6 | Wind direction dominant: 222.0 | Moon phase: 0.16 | Moonrise: 2026-12-14T12:00 | <br>
 Starting current weather request...<br>
+
 Current weather request returned after 1168 ms<br>
 --- Current weather ---<br>
 Temperature: 4.0 | Relative humidity: 97 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | <br>
