@@ -20,16 +20,16 @@ You do not create or sign a certificate yourself. Download the public root CA ce
 3. In the folder containing your Arduino `.ino` sketch, create a file named `Cert_open-meteo.h`.
 4. Put the following declaration in that header and replace the instruction line with every base64 text line from the downloaded file:
 
-#pragma once
-#ifndef CERT_H
-#define CERT_H
+#pragma once <br>
+#ifndef CERT_H <br>
+#define CERT_H <br>
 
-// EXAMPLE PLACEHOLDER ONLY - not a valid certificate (same length as the real one).
-// Replace with the real PEM from https://letsencrypt.org/ca/certificates/
-// ISRG Root X1 is valid until 2035-06-04.
+// EXAMPLE PLACEHOLDER ONLY - not a valid certificate (same length as the real one). <br>
+// Replace with the real PEM from https://letsencrypt.org/ca/certificates/ <br>
+// ISRG Root X1 is valid until 2035-06-04. <br>
 
-static const char rootCA[] = R"PEM(
------BEGIN CERTIFICATE-----
+static const char rootCA[] = R"PEM( <br>
+-----BEGIN CERTIFICATE----- <br>
 Q7xLm2VpZk9aTn4bAq2Ws3Ed4Rf5Tg6HCv2Bn3Mq4We5Rt6YLp0Oi9Ku8Jy7Hn6B
 wE5rYt8uIo3PsD1fy7Uj8Ik9Ol0Pp1Zxu7Io8Pa9Sd0Fg1HjGt5Vf4Cr3Dx2Sz1A
 Gh6Jk0LzXc/VbN+mCv2Bn3Mq4We5Rt6YKl2Zx3Cv4Bn5Mm+/Q7xLm2VpZk9aTn4b
@@ -54,7 +54,7 @@ Cv2Bn3Mq4We5Rt6Yy7Uj8Ik9Ol0Pp1ZxKl2Zx3Cv4Bn5Mm+/Q7xLm2VpZk9aTn4b
 u7Io8Pa9Sd0Fg1HjLp0Oi9Ku8Jy7Hn6BAq2Ws3Ed4Rf5Tg6HwE5rYt8uIo3PsD1f
 Kl2Zx3Cv4Bn5Mm+/Gt5Vf4Cr3Dx2Sz1AGh6Jk0LzXc/VbN+mAq2Ws3Ed4Rf5Tg6H
 Lp0Oi9Ku8Jy7Hn6BQ7xLm2VpZk9aTn4by7Uj8Ik9Ol0Pp1ZxKl2Zx3Cv4Bn5Mm+=a <br>
------END CERTIFICATE-----
+-----END CERTIFICATE----- <br>
 )PEM";
 
 #endif
