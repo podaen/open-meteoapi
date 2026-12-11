@@ -1,285 +1,226 @@
 /*
  Name:		basic.ino
  Created:	10/20/2026 7:39:39 AM
+ Description: Non-blocking Open-Meteo example. Serial output only.
  Author:	Davy P.
 */
 
-#include <esp_sntp.h>
-#include <time.h>
-#include <JsonListener.h>
-#include <open_meteoapi.h>
-#include <NetworkClientSecure.h>
-#include <ssl_client.h>
-#include <WiFiClientSecure.h>
-#include "Cert_open-meteo.h"
-
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
+#include <time.h>
+#include <open_meteoapi.h>
+#include <open_meteoapi_config.h>
 
-const char* wifiSsid = "YOUR_WIFI_SSID";
-const char* wifiPassword = "YOUR_WIFI_PASSWORD";
+/*Wi-Fi*/
+const char* WIFI_SSID = "YOUR_SSID";//"YOUR_SSID";
+const char* WIFI_PASS = "YOUR_PASSWORD";//"YOUR_PASSWORD";
+constexpr uint32_t WIFI_RETRY_MS = 10000;
+
+/*Time*/
+const char* NTP_SERVER = "pool.ntp.org";
+const char* TZ_INFO = "CET-1CEST,M3.5.0,M10.5.0/3"; // Europe/Berlin
+constexpr uint32_t TIME_PRINT_MS = 1000;
+
+/*Polling intervals*/
+constexpr uint32_t CURRENT_INTERVAL_MS = 60000;
+constexpr uint32_t HOURLY_INTERVAL_MS = 900000;
+constexpr uint32_t DAILY_INTERVAL_MS = 3600000;
+
+/*Request sizes*/
+constexpr uint8_t HOURLY_PRINT_COUNT = 6;
+constexpr uint8_t DAILY_PRINT_COUNT = 3;
+constexpr uint16_t HTTP_TIMEOUT_MS = 8000;
+
 WiFiClientSecure secureClient;
 open_meteoapi weather;
 
-OpenMeteoDailyData dailyWeather{};
-constexpr uint8_t HOURLY_WEATHER_COUNT = OpenMeteoConfig::HOURLY_COUNT;
-OpenMeteoHourlyData hourlyWeather[HOURLY_WEATHER_COUNT];
+OpenMeteoCurrentData currentData;
+OpenMeteoHourlyData hourlyData[HOURLY_PRINT_COUNT];
+OpenMeteoDailyData dailyData[DAILY_PRINT_COUNT];
 
-bool daily = true;
-bool hourly = true;
+uint32_t lastWifiAttempt = 0;
+uint32_t lastTimePrint = 0;
+uint32_t lastCurrentRun = 0;
+uint32_t lastHourlyRun = 0;
+uint32_t lastDailyRun = 0;
+bool wasConnected = false;
+bool timeConfigured = false;
 
-/*weather timers*/
-constexpr uint32_t WEATHER_REQUEST_INTERVAL = 15UL * 60UL * 1000UL;//15 minutes interval for weather data caching
+// Returns true when the task is due and marks it as run.
+bool isDue(uint32_t& lastRun, uint32_t intervalMs) {
+    const uint32_t now = millis();
+    if (lastRun != 0 && static_cast<uint32_t>(now - lastRun) < intervalMs) {
+        return false;
+    }
+    lastRun = now;
+    return true;
+}
 
-const char* StrDayName = "";
-uint8_t Icon;
-
-struct tm now = {};
-static const char daysOfTheWeek[7][12] = {
+const char* const DAYS_OF_THE_WEEK[7] = {
     "Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"
 };
 
+// Reads the local time without waiting for NTP (timeout 0).
+void printTime() {
+    struct tm timeInfo = {};
+    if (!getLocalTime(&timeInfo, 0)) {
+        return;
+    }
 
-void startTime();
-const char* getDayName();
-void printDayname(const struct tm& timeInfo);
-void printTime(const struct tm& timeInfo);
-void StartWeather();
-bool GetDailyWeather();
-bool GetHourlyWeather();
-void printDaily();
-void printHourly();
+    if (timeInfo.tm_wday < 0 || timeInfo.tm_wday >= 7) {
+        return;
+    }
 
+    char dateText[16];
+    char timeText[16];
+    strftime(dateText, sizeof(dateText), "%d-%m-%Y", &timeInfo);
+    strftime(timeText, sizeof(timeText), "%H:%M:%S", &timeInfo);
 
+    Serial.print("Time: ");
+    Serial.print(timeText);
+    Serial.print(" | Day: ");
+    Serial.print(DAYS_OF_THE_WEEK[timeInfo.tm_wday]);
+    Serial.print(" | Date: ");
+    Serial.println(dateText);
+}
 
-void waitForSerial(unsigned long timeoutMillis) {
-    const unsigned long started = millis();
-    while (!Serial && millis() - started < timeoutMillis) {
-        delay(10);
+void printCurrent() {
+    Serial.println("--- Current weather ---");
+    Serial.print("Time: ");        Serial.println(currentData.time);
+    Serial.print("Temperature: "); Serial.println(currentData.temperature, 1);
+    Serial.print("Humidity: ");    Serial.println(currentData.relativeHumidity, 0);
+    Serial.print("Weather code: "); Serial.println(currentData.weatherCode);
+    Serial.print("Rain: ");        Serial.println(currentData.rain, 1);
+    Serial.print("Snowfall: ");    Serial.println(currentData.snowfall, 1);
+}
+
+void printHourly() {
+    Serial.println("--- Hourly forecast ---");
+    for (uint8_t i = 0; i < HOURLY_PRINT_COUNT; ++i) {
+        Serial.print(hourlyData[i].time);
+        Serial.print(" | T: ");    Serial.print(hourlyData[i].temperature, 1);
+        Serial.print(" | Rain: "); Serial.print(hourlyData[i].rain, 1);
+        Serial.print(" | Snow: "); Serial.print(hourlyData[i].snowfall, 1);
+        Serial.print(" | Hum: ");  Serial.println(hourlyData[i].relativeHumidity, 0);
     }
 }
-bool waitForClock(unsigned long timeoutMillis) {
-    const unsigned long started = millis();
-    time_t epoch = time(nullptr);
 
-    Serial.print("Waiting for clock");
+void printDaily() {
+    Serial.println("--- Daily forecast ---");
+    for (uint8_t i = 0; i < DAILY_PRINT_COUNT; ++i) {
+        Serial.print(dailyData[i].date);
+        Serial.print(" | Min: ");    Serial.print(dailyData[i].temperatureMin, 1);
+        Serial.print(" | Max: ");    Serial.print(dailyData[i].temperatureMax, 1);
+        Serial.print(" | Rain: ");   Serial.print(dailyData[i].rainSum, 1);
+        Serial.print(" | Sunrise: "); Serial.print(dailyData[i].sunrise);
+        Serial.print(" | Sunset: ");  Serial.println(dailyData[i].sunset);
+    }
+}
 
-    while (epoch < 1700000000 && millis() - started < timeoutMillis) {
-        delay(500);
-        Serial.print('.');
-        epoch = time(nullptr);
+void fetchCurrent() {
+    const int result = weather.getCurrent(&currentData);
+    if (result == 0) {
+        printCurrent();
+    }
+    else {
+        Serial.print("Current request failed: ");
+        Serial.print(result);
+        Serial.print(" (");
+        Serial.print(weather.lastErrorMessage());
+        Serial.println(")");
+    }
+}
+
+void fetchHourly() {
+    const int result = weather.getHourly(hourlyData, HOURLY_PRINT_COUNT);
+    if (result == 0) {
+        printHourly();
+    }
+    else {
+        Serial.print("Hourly request failed: ");
+        Serial.print(result);
+        Serial.print(" (");
+        Serial.print(weather.lastErrorMessage());
+        Serial.println(")");
+    }
+}
+
+void fetchDaily() {
+    const int result = weather.getDaily(dailyData, DAILY_PRINT_COUNT);
+    if (result == 0) {
+        printDaily();
+    }
+    else {
+        Serial.print("Daily request failed: ");
+        Serial.print(result);
+        Serial.print(" (");
+        Serial.print(weather.lastErrorMessage());
+        Serial.println(")");
+    }
+}
+
+// Starts Wi-Fi and retries without blocking the loop.
+void handleWiFi() {
+    const bool connected = WiFi.status() == WL_CONNECTED;
+
+    if (connected != wasConnected) {
+        wasConnected = connected;
+        if (connected) {
+            Serial.print("WiFi connected, IP: ");
+            Serial.println(WiFi.localIP());
+
+            // Starts SNTP in the background. getLocalTime() does not wait for it.
+            configTzTime(TZ_INFO, NTP_SERVER);
+            timeConfigured = true;
+        }
+        else {
+            Serial.println("WiFi disconnected");
+        }
     }
 
-    Serial.println();
-
-    if (epoch < 1700000000) {
-        Serial.println("Clock synchronization timed out");
-        return false;
+    if (!connected && static_cast<uint32_t>(millis() - lastWifiAttempt) >= WIFI_RETRY_MS) {
+        lastWifiAttempt = millis();
+        Serial.println("Connecting to WiFi...");
+        WiFi.begin(WIFI_SSID, WIFI_PASS);
     }
-
-    // Convert Unix time to local time using the timezone configured in startTime().
-    localtime_r(&epoch, &now);
-
-    Serial.printf("Unix time: %ld\n", static_cast<long>(epoch));
-    printTime(now);
-    printDayname(now);
-
-    return true;
 }
 
 void setup() {
     Serial.begin(115200);
-    waitForSerial(5000);
+    delay(100);
 
-    WiFi.begin(wifiSsid, wifiPassword);
-    while (WiFi.status() != WL_CONNECTED) {
-        delay(300);
-        Serial.print('.');
-    }
-    Serial.println("\nWi-Fi connected");
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(WIFI_SSID, WIFI_PASS);
+    lastWifiAttempt = millis();
 
-    startTime();
+    // No CA certificate is loaded in this example. Use setCACert() for production.
+    secureClient.setInsecure();
+    weather.begin(secureClient);
+    weather.setTimeout(HTTP_TIMEOUT_MS);
 
-    if (!waitForClock(15000)) {
-        Serial.println("Continuing without valid time");
-        return;
-    }
-
-    StartWeather();
-
-    if (daily) {
-        if (GetDailyWeather()) { printDaily(); }
-    }
-
-    if (hourly) {
-        if (GetHourlyWeather()); { printHourly(); }
-    }
-    Serial.println("All requests completed");
+    Serial.println("Open-Meteo non-blocking example started");
 }
+
 void loop() {
-    delay(1000);
-}
+    handleWiFi();
 
-void startTime() {
-    // Central European Time with automatic daylight-saving time.
-    // CET: UTC+1
-    // CEST: UTC+2
-    //CET-1: standard time is UTC+1.
-    //CEST: daylight-saving time name.
-    //M3.5.0/2: daylight-saving time starts on the last Sunday of March at 02:00 local time.
-    //M10.5.0/3: daylight-saving time ends on the last Sunday of October at 03:00 local time.
-    configTzTime(
-        "CET-1CEST,M3.5.0/2,M10.5.0/3",
-        "europe.pool.ntp.org",
-        "pool.ntp.org");
-    sntp_set_sync_interval(24UL * 60UL * 60UL * 1000UL);//once a day synchronization clock
-    Serial.println("Wi-Fi and time synchronization started");
-}
-const char* getDayName() {
-
-    if (now.tm_wday < 0 || now.tm_wday >= 7) {
-        return "";
-    }
-
-    return daysOfTheWeek[now.tm_wday];
-}
-/*print time*/
-void printDayname(const struct tm& timeInfo) {
-    if (timeInfo.tm_wday < 0 || timeInfo.tm_wday >= 7) {
-        Serial.println("Day: unknown");
+    if (WiFi.status() != WL_CONNECTED) {
         return;
     }
 
-    Serial.printf("Day: %s\n", daysOfTheWeek[timeInfo.tm_wday]);
-}
-void printTime(const struct tm& timeInfo) {
-    Serial.printf(
-        "Time: %04d-%02d-%02d %02d:%02d:%02d\n",
-        timeInfo.tm_year + 1900,
-        timeInfo.tm_mon + 1,
-        timeInfo.tm_mday,
-        timeInfo.tm_hour,
-        timeInfo.tm_min,
-        timeInfo.tm_sec);
-}
-
-void StartWeather() {
-    weather.begin(secureClient);   // location, timezone from config
-
-    weather.setCACert(rootCA);
-    weather.setTimeout(30000);
-
-    weather.interval = WEATHER_REQUEST_INTERVAL;
-
-    Serial.println("Weather service initialized");
-}
-
-bool GetDailyWeather() {
-    Serial.println("Starting daily request...");
-    Serial.printf("Wi-Fi status: %d, IP: %s\n",
-        WiFi.status(),
-        WiFi.localIP().toString().c_str());
-
-    const unsigned long started = millis();
-    const int result = weather.getDaily(&dailyWeather, 1);
-
-    Serial.printf(
-        "Daily request returned after %lu ms\n",
-        millis() - started);
-
-    if (result != 0) {
-        Serial.printf(
-            "Daily request failed (%d): %s\n",
-            result,
-            weather.lastErrorMessage());
-
-        return false;
+    if (timeConfigured && isDue(lastTimePrint, TIME_PRINT_MS)) {
+        printTime();
     }
 
-    if (dailyWeather.date[0] == '\0') {
-        Serial.println("Daily request returned no data");
-        return false;
+    if (isDue(lastCurrentRun, CURRENT_INTERVAL_MS)) {
+        fetchCurrent();
     }
 
-    Icon = static_cast<uint8_t>(dailyWeather.weatherCode);
-
-    printDaily();
-    return true;
-}
-bool GetHourlyWeather() {
-    constexpr uint8_t HOURLY_ITEMS = 5;
-
-    Serial.println("Starting hourly request...");
-    Serial.printf(
-        "Wi-Fi status: %d, IP: %s\n",
-        WiFi.status(),
-        WiFi.localIP().toString().c_str());
-
-    const uint32_t started = millis();
-    const int result = weather.getHourly(hourlyWeather, HOURLY_ITEMS);
-
-    Serial.printf(
-        "Hourly request returned after %lu ms\n",
-        millis() - started);
-
-    if (result != 0) {
-        Serial.printf(
-            "Hourly request failed (%d): %s\n",
-            result,
-            weather.lastErrorMessage());
-
-        return false;
+    if (isDue(lastHourlyRun, HOURLY_INTERVAL_MS)) {
+        fetchHourly();
     }
 
-    if (hourlyWeather[0].time[0] == '\0') {
-        Serial.println("Hourly request returned no data");
-        return false;
-    }
-
-    printHourly();
-    return true;
-}
-
-void printDaily() {
-    //"daily" : {"time": ["2026-11-03"] , "temperature_2m_min" : [1.9] , "temperature_2m_max" : [9.5] , "sunrise" : ["2026-11-03T07:38"] , "sunset" : ["2026-11-03T17:15"] , "rain_sum" : [0.10] , "snowfall_sum" : [0.00] , "wind_gusts_10m_max" : [31.3] , "wind_speed_10m_max" : [17.6] , "moon_phase" : [0.807] , "wind_direction_10m_dominant" : [47] , "moonrise" : ["2026-11-03T00:37"] , "weather_code" : [51] } }
-    Serial.printf("\nDaily %s\n", dailyWeather.date);
-    Serial.printf("  Temperature min/max: %.1f / %.1f C\n",
-        dailyWeather.temperatureMin,
-        dailyWeather.temperatureMax);
-    Serial.printf("  Apparent min/max: %.1f / %.1f C\n",
-        dailyWeather.apparentTemperatureMin,
-        dailyWeather.apparentTemperatureMax);
-    Serial.printf("  Sunrise/sunset: %s / %s\n",
-        dailyWeather.sunrise,
-        dailyWeather.sunset);
-    Serial.printf("  Rain/snow: %.1f / %.1f mm\n",
-        dailyWeather.rainSum,
-        dailyWeather.snowfallSum);
-    Serial.printf("  Max wind speed/gust: %.1f / %.1f km/h\n",
-        dailyWeather.windSpeedMax,
-        dailyWeather.windGustsMax);
-    Serial.printf("  Dominant wind direction: %.0f degrees\n",
-        dailyWeather.windDirectionDominant);
-    Serial.printf("  Moon phase/rise: %.2f / %s\n",
-        dailyWeather.moonPhase,
-        dailyWeather.moonrise);
-    Serial.printf("  Weather code: %d\n",
-        dailyWeather.weatherCode);
-}
-void printHourly() {
-    for (uint8_t index = 0; index < HOURLY_WEATHER_COUNT; ++index) {
-        Serial.printf("\nHourly %s\n", hourlyWeather[index].time);
-        Serial.printf(
-            "  Temperature: %.1f C\n",
-            hourlyWeather[index].temperature);
-        Serial.printf(
-            "  Rain/snow: %.1f / %.1f mm\n",
-            hourlyWeather[index].rain,
-            hourlyWeather[index].snowfall);
-        Serial.printf(
-            "  Relative humidity: %.0f%%\n",
-            hourlyWeather[index].relativeHumidity);
-        Serial.printf(
-            "  Weather code: %d\n",
-            hourlyWeather[index].weatherCode);
+    if (isDue(lastDailyRun, DAILY_INTERVAL_MS)) {
+        fetchDaily();
     }
 }
