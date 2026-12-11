@@ -89,71 +89,37 @@ The API docs list the available hourly and daily variables. To find meanings for
 
 The output from the example sketch looks like this for the data structs (advanced example):
 
-    Opening port
-    Port open
-    ...........
-    Connected IP address : 192.168.0.200
-    .
-    Wi-Fi connected
-    Waiting for clock........
-    Unix time: 1792765296
-    Starting daily request...
-    Daily request returned after 3321 ms
-
-    Daily 2026-10-23
-      Temperature min/max: 7.2 / 12.4 C
-      Apparent min/max: 1.3 / 9.7 C
-      Sunrise/sunset: 2026-10-23T08:20 / 2026-10-23T18:35
-      Rain/snow: 22.5 / 0.0 mm
-      Max wind speed/gust: 50.4 / 93.2 km/h
-      Dominant wind direction: 196 degrees
-      Moon phase/rise: 0.40 / 2026-10-23T17:17
-      Weather code: 63
-    Starting hourly request...
-    Hourly request returned after 3288 ms
-
-    Hourly 2026-10-23T16:00
-      Temperature: 11.4 C
-      Rain/snow: 3.9 / 0.0 mm
-      Relative humidity: 93%
-      Weather code: 63
-
-    Hourly 2026-10-23T17:00
-      Temperature: 12.4 C
-      Rain/snow: 2.4 / 0.0 mm
-      Relative humidity: 92%
-      Weather code: 61
-
-    Hourly 2026-10-23T18:00
-      Temperature: 11.9 C
-      Rain/snow: 2.2 / 0.0 mm
-      Relative humidity: 90%
-      Weather code: 61
-
-    Hourly 2026-10-23T19:00
-      Temperature: 10.7 C
-      Rain/snow: 1.3 / 0.0 mm
-      Relative humidity: 91%
-      Weather code: 61
-
-    Hourly 2026-10-23T20:00
-      Temperature: 8.8 C
-      Rain/snow: 0.3 / 0.0 mm
-      Relative humidity: 90%
-      Weather code: 51
-    Starting current request...
-    Current request returned after 3286 ms
-
-    Current conditions at 2026-10-23T16:15
-      Temperature: 11.6 C
-      Rain/snow: 0.6 / 0.0 mm
-      Relative humidity: 93%
-      Weather code: 61
-    All requests completed
-
-    Current conditions at 2026-10-23T14:15
-      Temperature: 11.2 C
-      Rain/snow: 0.1 / 0.0 mm
-      Relative humidity: 89%
-      Weather code: 51
-    All requests completed
+Port open<br>
+Connecting....WiFi connected, IP: 192.168.0.145<br>
+Starting current weather request...<br>
+Current weather request returned after 1216 ms<br>
+--- Current weather ---<br>
+Temperature: 4.0 | Relative humidity: 97 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | <br>
+Starting hourly request...<br>
+Hourly request returned after 1181 ms<br>
+--- Hourly forecast ---<br>
+Time: 2026-12-12T00:00<br>
+Temperature: 4.0 | Relative humidity: 97 | Rain: 0.1 | Snowfall: 0.0 | Weather code: 51 | Wind speed: 10.4 | <br>
+Time: 2026-12-12T01:00<br>
+Temperature: 4.0 | Relative humidity: 96 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | Wind speed: 11.2 | <br>
+Time: 2026-12-12T02:00<br>
+Temperature: 4.2 | Relative humidity: 95 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | Wind speed: 11.5 | <br>
+Time: 2026-12-12T03:00<br>
+Temperature: 4.8 | Relative humidity: 96 | Rain: 0.2 | Snowfall: 0.0 | Weather code: 51 | Wind speed: 10.1 | <br>
+Time: 2026-12-12T04:00<br>
+Temperature: 4.9 | Relative humidity: 95 | Rain: 0.2 | Snowfall: 0.0 | Weather code: 51 | Wind speed: 12.2 | <br>
+Time: 2026-12-12T05:00<br>
+Temperature: 4.1 | Relative humidity: 94 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | Wind speed: 12.2 | <br>
+Starting daily request...<br>
+Daily request returned after 1189 ms<br>
+--- Daily forecast ---<br>
+Date: 2026-12-12<br>
+Weather code: 51 | Temperature maximum: 5.5 | Temperature minimum: 0.4 | Apparent temperature maximum: 1.9 | Apparent temperature minimum: -3.1 | Sunrise: 2026-12-12T08:36 | Sunset: 2026-12-12T16:38 | Rain sum: 0.6 | Snowfall sum: 0.0 | Wind speed maximum: 19.8 | Wind gusts maximum: 34.2 | Wind direction dominant: 222.0 | Moon phase: 0.10 | Moonrise: 2026-12-12T11:23 | <br>
+Date: 2026-12-13<br>
+Weather code: 61 | Temperature maximum: 8.7 | Temperature minimum: 4.5 | Apparent temperature maximum: 5.6 | Apparent temperature minimum: 0.5 | Sunrise: 2026-12-13T08:37 | Sunset: 2026-12-13T16:38 | Rain sum: 3.8 | Snowfall sum: 0.0 | Wind speed maximum: 21.6 | Wind gusts maximum: 38.2 | Wind direction dominant: 247.0 | Moon phase: 0.13 | Moonrise: 2026-12-13T11:44 | <br>
+Date: 2026-12-14<br>
+Weather code: 3 | Temperature maximum: 10.1 | Temperature minimum: 4.4 | Apparent temperature maximum: 7.2 | Apparent temperature minimum: 1.4 | Sunrise: 2026-12-14T08:38 | Sunset: 2026-12-14T16:38 | Rain sum: 0.0 | Snowfall sum: 0.0 | Wind speed maximum: 18.6 | Wind gusts maximum: 34.6 | Wind direction dominant: 222.0 | Moon phase: 0.16 | Moonrise: 2026-12-14T12:00 | <br>
+Starting current weather request...<br>
+Current weather request returned after 1168 ms<br>
+--- Current weather ---<br>
+Temperature: 4.0 | Relative humidity: 97 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | <br>
