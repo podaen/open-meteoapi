@@ -8,6 +8,8 @@
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <time.h>
+#include <JsonListener.h>
+#include <JsonStreamingParser.h>
 #include <open_meteoapi.h>
 #include <open_meteoapi_config.h>
 
