@@ -25,6 +25,8 @@ You do not create or sign a certificate yourself. Download the public root CA ce
 3. In the folder containing your Arduino `.ino` sketch, create a file named `Cert_open-meteo.h`.
 4. Put the following declaration in that header and replace the instruction line with every base64 text line from the downloaded file:
 
+
+
 #pragma once <br>
 #ifndef CERT_H <br>
 #define CERT_H <br>
@@ -63,6 +65,8 @@ Lp0Oi9Ku8Jy7Hn6BQ7xLm2VpZk9aTn4by7Uj8Ik9Ol0Pp1ZxKl2Zx3Cv4Bn5Mm+=a <br>
 )PEM";
 
 #endif
+
+
 
 !!! Don't use this certificate in production. It is only an example placeholder with the same length as the real certificate. !!!
 
