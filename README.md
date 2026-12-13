@@ -14,6 +14,10 @@ Remove those lines in your custom configuration file
 
     #endif
 
+Uncomment this line in your sketch
+
+    //#define CUSTOMCONFIG;//To keep updates and custom configuration
+
 Change your location, timezone and units in your open_meteoapi_custom_config.h. 
 for more information visit about unit and location go to [Open-Meteo Weather Forecast API docs](https://open-meteo.com/en/docs)
 
