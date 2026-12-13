@@ -53,14 +53,14 @@ Enabling the data you want to access in config.h, simply by setting to "true"
         { "temperature_2m", true },
         { "apparent_temperature", false },
 
-Then get the data* in the sketch 
+Get the data* in the sketch 
 *current, hourly and daily
 
     const int result = weather.getCurrent(&currentData);
     const int result = weather.getHourly(hourlyData, HOURLY_PRINT_COUNT);
     const int result = weather.getDaily(dailyData, DAILY_PRINT_COUNT);
 
-Then the weather data in your sketch looks like this. 
+Then the weather data looks like this. 
 
     currentData.temperature
     hourlyData[i].temperature
