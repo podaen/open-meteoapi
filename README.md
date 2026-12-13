@@ -47,7 +47,7 @@ Then the weather data in your sketch looks like this.
 
 ## How to install
 
-1. Install [Arduino IDE 2](https://www.arduino.cc/en/software/) and use coding software of you choice (eg Visual Micro, PlatformIO, ...) 
+1. Install [Arduino IDE 2](https://www.arduino.cc/en/software/) or the arduino framework in platformIO and use coding software of you choice (eg Visual Micro, PlatformIO, ...) 
 2. install the [arduino ESP core files](https://github.com/espressif/arduino-esp32) 
 3. Install the `JsonStreamingParser` dependency from https://github.com/podaen/json-streaming-parser, download and install it as a ZIP library.
 4. Install this library by selecting **Sketch → Include Library → Add .ZIP Library…** and choosing the Open-Meteo library ZIP.

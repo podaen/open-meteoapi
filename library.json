@@ -1,0 +1,39 @@
+{
+  "name": "Open-Meteo API",
+  "version": "1.0.0",
+  "description": "ESP32 library for retrieving current, hourly, and daily weather data from the Open-Meteo API.",
+  "keywords": [
+    "open-meteo",
+    "weather",
+    "forecast",
+    "api",
+    "esp32"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/podaen/open-meteoapi.git"
+  },
+  "authors": [
+    {
+      "name": "Davy P.",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/podaen/open-meteoapi",
+  "frameworks": [
+    "arduino"
+  ],
+  "platforms": [
+    "espressif32"
+  ],
+  "headers": [
+    "open_meteoapi.h"
+  ],
+  "dependencies": [
+    {
+      "name": "JsonStreamingParser",
+      "url": "https://github.com/podaen/json-streaming-parser.git"
+    }
+  ]
+}
