@@ -12,9 +12,14 @@
 #include <JsonListener.h>
 #include <JsonStreamingParser.h>
 #include <open_meteoapi.h>
-#include <open_meteoapi_config.h>
 
 //#define CUSTOMCONFIG;//To keep updates and custom configuration
+
+#ifdef CUSTOMCONFIG
+    #include "open_meteoapi_custom_config.h"
+#else
+    #include <open_meteoapi_config.h>
+#endif // CUSTOMCONFIG
 
 /*Wi-Fi*/
 const char* WIFI_SSID = "YOUR_SSID";//YOUR_SSID
