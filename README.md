@@ -136,7 +136,7 @@ The API docs list the available hourly and daily variables. To find meanings for
 
 
 
-## The output from the example sketch looks like this for the data structs (advanced example):
+## The output from the example sketch looks like this:
 
 
 
