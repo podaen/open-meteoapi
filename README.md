@@ -2,10 +2,22 @@
 
 This is a non-blocking library to get the weather data hourly, daily and current, and the time, date and day. The required data can be adapted in the open_meteoapi_config.h header file located in the /src folder. Please use fetching as in the example to avoid overloading the server. For heavily tasks you can choose from [subscription plan](https://open-meteo.com/en/pricing). 
 
-Uses 
-- currentData.temperature
-- hourlyData[i].temperature
-- dailyData[i].temperatureMax
+Accessing data example, by enabling the data in the config
+
+    static const VariableOption CURRENT_FIELDS[] = {
+        { "temperature_2m", true },
+
+Then get the data in the sketch
+
+    const int result = weather.getCurrent(&currentData);
+    const int result = weather.getHourly(hourlyData, HOURLY_PRINT_COUNT);
+    const int result = weather.getDaily(dailyData, DAILY_PRINT_COUNT);
+
+Data access 
+
+    currentData.temperature
+    hourlyData[i].temperature
+    dailyData[i].temperatureMax
 
 ## How to install
 
@@ -104,41 +116,41 @@ The output from the example sketch looks like this for the data structs (advance
 
 
 
-Port open<br>
-Connecting....WiFi connected, IP: 192.168.0.145<br>
-
-Starting current weather request...<br>
-Current weather request returned after 1216 ms<br>
---- Current weather ---<br>
-Temperature: 4.0 | Relative humidity: 97 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | <br>
-
-Starting hourly request...<br>
-Hourly request returned after 1181 ms<br>
---- Hourly forecast ---<br>
-Time: 2026-12-12T00:00<br>
-Temperature: 4.0 | Relative humidity: 97 | Rain: 0.1 | Snowfall: 0.0 | Weather code: 51 | Wind speed: 10.4 | <br>
-Time: 2026-12-12T01:00<br>
-Temperature: 4.0 | Relative humidity: 96 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | Wind speed: 11.2 | <br>
-Time: 2026-12-12T02:00<br>
-Temperature: 4.2 | Relative humidity: 95 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | Wind speed: 11.5 | <br>
-Time: 2026-12-12T03:00<br>
-Temperature: 4.8 | Relative humidity: 96 | Rain: 0.2 | Snowfall: 0.0 | Weather code: 51 | Wind speed: 10.1 | <br>
-Time: 2026-12-12T04:00<br>
-Temperature: 4.9 | Relative humidity: 95 | Rain: 0.2 | Snowfall: 0.0 | Weather code: 51 | Wind speed: 12.2 | <br>
-Time: 2026-12-12T05:00<br>
-Temperature: 4.1 | Relative humidity: 94 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | Wind speed: 12.2 | <br>
-
-Starting daily request...<br>
-Daily request returned after 1189 ms<br>
---- Daily forecast ---<br>
-Date: 2026-12-12<br>
-Weather code: 51 | Temperature maximum: 5.5 | Temperature minimum: 0.4 | Apparent temperature maximum: 1.9 | Apparent temperature minimum: -3.1 | Sunrise: 2026-12-12T08:36 | Sunset: 2026-12-12T16:38 | Rain sum: 0.6 | Snowfall sum: 0.0 | Wind speed maximum: 19.8 | Wind gusts maximum: 34.2 | Wind direction dominant: 222.0 | Moon phase: 0.10 | Moonrise: 2026-12-12T11:23 | <br>
-Date: 2026-12-13<br>
-Weather code: 61 | Temperature maximum: 8.7 | Temperature minimum: 4.5 | Apparent temperature maximum: 5.6 | Apparent temperature minimum: 0.5 | Sunrise: 2026-12-13T08:37 | Sunset: 2026-12-13T16:38 | Rain sum: 3.8 | Snowfall sum: 0.0 | Wind speed maximum: 21.6 | Wind gusts maximum: 38.2 | Wind direction dominant: 247.0 | Moon phase: 0.13 | Moonrise: 2026-12-13T11:44 | <br>
-Date: 2026-12-14<br>
-Weather code: 3 | Temperature maximum: 10.1 | Temperature minimum: 4.4 | Apparent temperature maximum: 7.2 | Apparent temperature minimum: 1.4 | Sunrise: 2026-12-14T08:38 | Sunset: 2026-12-14T16:38 | Rain sum: 0.0 | Snowfall sum: 0.0 | Wind speed maximum: 18.6 | Wind gusts maximum: 34.6 | Wind direction dominant: 222.0 | Moon phase: 0.16 | Moonrise: 2026-12-14T12:00 | <br>
-
-Starting current weather request...<br>
-Current weather request returned after 1168 ms<br>
---- Current weather ---<br>
-Temperature: 4.0 | Relative humidity: 97 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | <br>
+    Port open<br>
+    Connecting....WiFi connected, IP: 192.168.0.145<br>
+    
+    Starting current weather request...<br>
+    Current weather request returned after 1216 ms<br>
+    --- Current weather ---<br>
+    Temperature: 4.0 | Relative humidity: 97 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | <br>
+    
+    Starting hourly request...<br>
+    Hourly request returned after 1181 ms<br>
+    --- Hourly forecast ---<br>
+    Time: 2026-12-12T00:00<br>
+    Temperature: 4.0 | Relative humidity: 97 | Rain: 0.1 | Snowfall: 0.0 | Weather code: 51 | Wind speed: 10.4 | <br>
+    Time: 2026-12-12T01:00<br>
+    Temperature: 4.0 | Relative humidity: 96 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | Wind speed: 11.2 | <br>
+    Time: 2026-12-12T02:00<br>
+    Temperature: 4.2 | Relative humidity: 95 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | Wind speed: 11.5 | <br>
+    Time: 2026-12-12T03:00<br>
+    Temperature: 4.8 | Relative humidity: 96 | Rain: 0.2 | Snowfall: 0.0 | Weather code: 51 | Wind speed: 10.1 | <br>
+    Time: 2026-12-12T04:00<br>
+    Temperature: 4.9 | Relative humidity: 95 | Rain: 0.2 | Snowfall: 0.0 | Weather code: 51 | Wind speed: 12.2 | <br>
+    Time: 2026-12-12T05:00<br>
+    Temperature: 4.1 | Relative humidity: 94 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | Wind speed: 12.2 | <br>
+    
+    Starting daily request...<br>
+    Daily request returned after 1189 ms<br>
+    --- Daily forecast ---<br>
+    Date: 2026-12-12<br>
+    Weather code: 51 | Temperature maximum: 5.5 | Temperature minimum: 0.4 | Apparent temperature maximum: 1.9 | Apparent temperature minimum: -3.1 | Sunrise: 2026-12-12T08:36 | Sunset: 2026-12-12T16:38 | Rain sum: 0.6 | Snowfall sum: 0.0 | Wind speed maximum: 19.8 | Wind gusts maximum: 34.2 | Wind direction dominant: 222.0 | Moon phase: 0.10 | Moonrise: 2026-12-12T11:23 | <br>
+    Date: 2026-12-13<br>
+    Weather code: 61 | Temperature maximum: 8.7 | Temperature minimum: 4.5 | Apparent temperature maximum: 5.6 | Apparent temperature minimum: 0.5 | Sunrise: 2026-12-13T08:37 | Sunset: 2026-12-13T16:38 | Rain sum: 3.8 | Snowfall sum: 0.0 | Wind speed maximum: 21.6 | Wind gusts maximum: 38.2 | Wind direction dominant: 247.0 | Moon phase: 0.13 | Moonrise: 2026-12-13T11:44 | <br>
+    Date: 2026-12-14<br>
+    Weather code: 3 | Temperature maximum: 10.1 | Temperature minimum: 4.4 | Apparent temperature maximum: 7.2 | Apparent temperature minimum: 1.4 | Sunrise: 2026-12-14T08:38 | Sunset: 2026-12-14T16:38 | Rain sum: 0.0 | Snowfall sum: 0.0 | Wind speed maximum: 18.6 | Wind gusts maximum: 34.6 | Wind direction dominant: 222.0 | Moon phase: 0.16 | Moonrise: 2026-12-14T12:00 | <br>
+    
+    Starting current weather request...<br>
+    Current weather request returned after 1168 ms<br>
+    --- Current weather ---<br>
+    Temperature: 4.0 | Relative humidity: 97 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | <br>
