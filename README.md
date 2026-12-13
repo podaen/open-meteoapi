@@ -9,10 +9,12 @@ Uses
 
 ## How to install
 
-1. Install the `JsonStreamingParser` dependency from https://github.com/podaen/json-streaming-parser, download and install it as a ZIP library.
-2. Install this library by selecting **Sketch → Include Library → Add .ZIP Library…** and choosing the Open-Meteo library ZIP.
-3. Include `<open_meteoapi.h>` in your sketch.
-4. For HTTPS certificate verification, create the certificate header described below, call `weather.setCACert(rootCA)`, and synchronize the ESP32 clock after Wi-Fi connects.
+1. Install [Arduino IDE 2](https://www.arduino.cc/en/software/) and use coding software of you choice (eg Visual Micro, PlatformIO, ...) 
+2. install the [arduino ESP core files](https://github.com/espressif/arduino-esp32) 
+3. Install the `JsonStreamingParser` dependency from https://github.com/podaen/json-streaming-parser, download and install it as a ZIP library.
+4. Install this library by selecting **Sketch → Include Library → Add .ZIP Library…** and choosing the Open-Meteo library ZIP.
+5. Include `<open_meteoapi.h>` in your sketch.
+6. For HTTPS certificate verification, create the certificate header described below, call `weather.setCACert(rootCA)`, and synchronize the ESP32 clock after Wi-Fi connects.
 
 To run `examples/basic`, set `wifiSsid` and `wifiPassword` in the sketch to your Wi-Fi credentials and create `Cert_open-meteo.h` alongside it as described below.
 
