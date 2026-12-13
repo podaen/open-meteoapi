@@ -26,23 +26,6 @@ class OpenMeteoJsonListener;
 static const uint8_t OPEN_METEO_MAX_DAILY = 16;
 static const uint8_t OPEN_METEO_MAX_HOURLY = 48;
 
-//struct OpenMeteoDailyData {
-//	char date[11] = {};
-//	float temperatureMin = NAN;
-//	float temperatureMax = NAN;
-//	char sunrise[20] = {};
-//	char sunset[20] = {};
-//	float rainSum = NAN;
-//	float snowfallSum = NAN;
-//	float windGustsMax = NAN;
-//	float windSpeedMax = NAN;
-//	float moonPhase = NAN;
-//	float windDirectionDominant = NAN;
-//	float apparentTemperatureMax = NAN;
-//	float apparentTemperatureMin = NAN;
-//	char moonrise[20] = {};
-//	int weatherCode = -1;
-//};
 struct OpenMeteoDailyData {
 	char date[11] = {};
 	float temperatureMin = NAN;
@@ -73,15 +56,6 @@ struct OpenMeteoDailyData {
 	int weatherCode = -1;
 };
 
-//struct OpenMeteoHourlyData {
-//    char time[20] = {};
-//    float temperature = NAN;
-//    int weatherCode = -1;
-//    float rain = NAN;
-//    float snowfall = NAN;
-//    float relativeHumidity = NAN;
-//    float windSpeed = NAN;
-//};
 struct OpenMeteoHourlyData {
 	char time[20] = {};
 	float temperature = NAN;
@@ -134,14 +108,6 @@ struct OpenMeteoHourlyData {
 	float soilMoisture27To81cm = NAN;
 };
 
-//struct OpenMeteoCurrentData {
-//	char time[20] = {};
-//	float temperature = NAN;
-//	int weatherCode = -1;
-//	float rain = NAN;
-//	float snowfall = NAN;
-//	float relativeHumidity = NAN;
-//};
 struct OpenMeteoCurrentData {
 	char time[20] = {};
 	float temperature = NAN;
