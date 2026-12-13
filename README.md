@@ -26,7 +26,7 @@ Config your location, timezone and units in config.h
     static const char* const CELL_SELECTION = "land";
     static const char* const MODEL = "";
 
-Enabling the data you want in config.h
+Enabling the data you want to access in config.h
 
     static const VariableOption CURRENT_FIELDS[] = {
         { "temperature_2m", true },
