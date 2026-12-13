@@ -2,7 +2,31 @@
 
 This is a non-blocking library to get the weather data hourly, daily and current, and the time, date and day. The required data can be adapted in the open_meteoapi_config.h header file located in the /src folder. Please use fetching as in the example to avoid overloading the server. For heavily tasks you can choose from [subscription plan](https://open-meteo.com/en/pricing). 
 
-Accessing data example, by enabling the data in the config
+## How to use. 
+
+Config your location, timezone and units in config.h
+
+    namespace OpenMeteoConfig {
+    // Location
+    static const float LATITUDE = 50.741f;
+    static const float LONGITUDE = 4.0067f;
+    static const char* const ELEVATION = "auto";
+
+    // Time and forecast range
+    static const char* const TIMEZONE = "Europe/Berlin";
+    static const char* const TIME_FORMAT = "iso8601";
+    static const uint8_t FORECAST_DAYS = 7;
+    static const uint8_t PAST_DAYS = 0;
+    static const uint8_t HOURLY_COUNT = 12;   // max 48
+
+    // Units and optional API selections
+    static const char* const TEMPERATURE_UNIT = "celsius";
+    static const char* const WIND_SPEED_UNIT = "kmh";
+    static const char* const PRECIPITATION_UNIT = "mm";
+    static const char* const CELL_SELECTION = "land";
+    static const char* const MODEL = "";
+
+Enabling the data you want in config.h
 
     static const VariableOption CURRENT_FIELDS[] = {
         { "temperature_2m", true },
@@ -13,7 +37,7 @@ Then get the data in the sketch
     const int result = weather.getHourly(hourlyData, HOURLY_PRINT_COUNT);
     const int result = weather.getDaily(dailyData, DAILY_PRINT_COUNT);
 
-Data access 
+Result 
 
     currentData.temperature
     hourlyData[i].temperature
@@ -112,7 +136,7 @@ The API docs list the available hourly and daily variables. To find meanings for
 
 
 
-The output from the example sketch looks like this for the data structs (advanced example):
+## The output from the example sketch looks like this for the data structs (advanced example):
 
 
 
