@@ -5,6 +5,8 @@
  Author:	Davy P.
 */
 
+// this example is scheduling getdata and uses a subroutine to switch between the diffrent data arrays
+
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <time.h>
@@ -77,6 +79,8 @@ enum class DisplayPhase {
     Clock,
     Weather
 };
+// Weather contains Daily and Hourly
+// so displays Clock -> Daily -> Clock -> Hourly
 
 constexpr uint32_t CLOCK_SCREEN_DURATION_MS = 10000;
 constexpr uint32_t WEATHER_SCREEN_DURATION_MS = 10000;

@@ -1,6 +1,10 @@
 # Open-Meteo ESP32 library
 
-This is a non-blocking library to get the weather data hourly, daily and current, and the time, date and day. The required data can be adapted in the open_meteoapi_config.h header file located in the /src folder. Please use fetching as in the example to avoid overloading the server. For heavily tasks you can choose from [subscription plan](https://open-meteo.com/en/pricing). 
+This is a non-blocking library to get the weather data hourly, daily, current, time, date and day. The required data can be adapted in the open_meteoapi_config.h header file located in the /src folder. 
+
+Please use fetching as in the example to avoid overloading the server. 
+
+For heavily tasks you can choose from [subscription plan](https://open-meteo.com/en/pricing). 
 
 ## How to use. 
 
@@ -49,14 +53,14 @@ Enabling the data you want to access in config.h, simply by setting to "true"
         { "temperature_2m", true },
         { "apparent_temperature", false },
 
-Then get the data* in the sketch 
+Get the data* in the sketch 
 *current, hourly and daily
 
     const int result = weather.getCurrent(&currentData);
     const int result = weather.getHourly(hourlyData, HOURLY_PRINT_COUNT);
     const int result = weather.getDaily(dailyData, DAILY_PRINT_COUNT);
 
-Then the weather data in your sketch looks like this. 
+Then the weather data looks like this. 
 
     currentData.temperature
     hourlyData[i].temperature
@@ -65,8 +69,8 @@ Then the weather data in your sketch looks like this.
 ## How to install
 
 1. Install [Arduino IDE 2](https://www.arduino.cc/en/software/) or the arduino framework in platformIO and use coding software of you choice (eg Visual Micro, PlatformIO, ...) 
-2. install the [arduino ESP core files](https://github.com/espressif/arduino-esp32) 
-3. Install the `JsonStreamingParser` dependency from https://github.com/podaen/json-streaming-parser, download and install it as a ZIP library.
+2. install the [arduino ESP core files](https://github.com/espressif/arduino-esp32) in arduino IDE or manualy.
+3. Install the [JsonStreamingParser](https://github.com/podaen/json-streaming-parser)  dependency, download and install it as a ZIP library.
 4. Install this library by selecting **Sketch → Include Library → Add .ZIP Library…** and choosing the Open-Meteo library ZIP.
 5. Include `<open_meteoapi.h>` in your sketch.
 6. For HTTPS certificate verification, create the certificate header described below, call `weather.setCACert(rootCA)`, and synchronize the ESP32 clock after Wi-Fi connects.
