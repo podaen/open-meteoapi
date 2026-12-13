@@ -19,9 +19,9 @@
 //#define CUSTOMCONFIG;//To keep updates and custom configuration
 
 #ifdef CUSTOMCONFIG
-    #include "open_meteoapi_custom_config.h"
+#include "open_meteoapi_custom_config.h"
 #else
-    #include <open_meteoapi_config.h>
+#include <open_meteoapi_config.h>
 #endif // CUSTOMCONFIG
 
 #include "open_meteoapi_print.h"
@@ -144,7 +144,7 @@ bool requestWeather(WeatherRequestMode mode) {
 }
 void updateWeatherData() {
     if (isDue(nextCurrentFetchAt)) {
-        const bool succeeded = GetCurrentWeather();
+        const bool succeeded = GetCurrentWeather(weather, currentData);
 
         if (succeeded) {
             hasCurrentWeatherData = true;
