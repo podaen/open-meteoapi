@@ -30,6 +30,7 @@ Enabling the data you want to access in config.h, simply by setting to "true"
 
     static const VariableOption CURRENT_FIELDS[] = {
         { "temperature_2m", true },
+        { "apparent_temperature", false },
 
 Then get the data in the sketch
 
