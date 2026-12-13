@@ -8,6 +8,7 @@
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <time.h>
+#include <esp_sntp.h>
 #include <JsonListener.h>
 #include <JsonStreamingParser.h>
 #include <open_meteoapi.h>
@@ -21,6 +22,8 @@ constexpr uint32_t WIFI_RETRY_MS = 10000;
 /*Time*/
 const char* NTP_SERVER = "pool.ntp.org";
 const char* TZ_INFO = "CET-1CEST,M3.5.0,M10.5.0/3"; // Europe/Berlin
+constexpr uint32_t TIME_SYNC_INTERVAL_MS = 86400000UL; // 24 hours
+uint32_t nextTimeSyncAt = 0;
 
 /*Polling intervals*/
 constexpr uint32_t INITIAL_HOURLY_DELAY_MS = 10000;//startup get data delay
@@ -90,7 +93,16 @@ void scheduleNextFetch(uint32_t& nextFetchAt, uint32_t fetchIntervalMs, bool req
     nextFetchAt = millis() + interval;
 }
 
-// Reads the local time without waiting for NTP (timeout 0).
+// Reads the local time.
+void updateTimeSync() {
+    if (WiFi.status() != WL_CONNECTED || !isDue(nextTimeSyncAt)) {
+        return;
+    }
+
+    Serial.println("Synchronizing time with NTP server...");
+    configTzTime(TZ_INFO, NTP_SERVER);
+    nextTimeSyncAt = millis() + TIME_SYNC_INTERVAL_MS;
+}
 void printTime() {
     struct tm timeInfo = {};
     if (!getLocalTime(&timeInfo, 0)) {
@@ -114,6 +126,7 @@ void printTime() {
     Serial.println(dateText);
 }
 
+// Checks the Config.h if field is enabled
 void printIfEnabled(const OpenMeteoConfig::VariableOption* fields, uint8_t index, const char* label, const char* value) {
     if (fields[index].enabled) {
         Serial.print(label);
@@ -136,6 +149,7 @@ void printIfEnabled(const OpenMeteoConfig::VariableOption* fields, uint8_t index
     }
 }
 
+// Print weather data
 void printCurrent() {
     Serial.println("--- Current weather ---");
 
@@ -255,6 +269,7 @@ void printDaily() {
     }
 }
 
+// Get weather data
 bool GetCurrentWeather() {
     Serial.println("Starting current weather request...");
     //Serial.printf(
@@ -336,6 +351,7 @@ bool GetDailyWeather() {
     return true;
 }
 
+// Update interval weatherdata and viewing mode
 WeatherRequestMode getNextWeatherMode(WeatherRequestMode mode) {
     switch (mode) {
     case WeatherRequestMode::Daily:
@@ -420,6 +436,7 @@ void updateWeatherData() {
     }
 }
 
+// Show Clock and Weather data
 bool showClockScreen() {
     Serial.println("Showing clock display");
 
@@ -488,6 +505,7 @@ void updateDisplay() {
     }
 }
 
+// handles, test and configs
 void testOpenMeteoConnection() {
     WiFiClientSecure client;
     client.setInsecure();
@@ -507,18 +525,18 @@ void handleWiFi() {
 
     if (connected != wasConnected) {
         wasConnected = connected;
+
         if (connected) {
             Serial.print("WiFi connected, IP: ");
             Serial.println(WiFi.localIP());
-
-            configTzTime(TZ_INFO, NTP_SERVER);
         }
         else {
             Serial.println("WiFi disconnected");
         }
     }
 
-    if (!connected && static_cast<uint32_t>(millis() - lastWifiAttempt) >= WIFI_RETRY_MS) {
+    if (!connected &&
+        static_cast<uint32_t>(millis() - lastWifiAttempt) >= WIFI_RETRY_MS) {
         lastWifiAttempt = millis();
         Serial.println("Connecting to WiFi...");
         WiFi.begin(WIFI_SSID, WIFI_PASS);
@@ -557,12 +575,14 @@ void setup() {
     StartWeather();
 
     const uint32_t now = millis();
+    nextTimeSyncAt = now;
     nextCurrentFetchAt = now;
     nextHourlyFetchAt = now + INITIAL_HOURLY_DELAY_MS;
     nextDailyFetchAt = now + INITIAL_DAILY_DELAY_MS;
 }
 void loop() {
     handleWiFi();
+    updateTimeSync();
     updateWeatherData();
     updateDisplay();
 }
