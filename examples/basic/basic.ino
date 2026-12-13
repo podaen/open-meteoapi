@@ -356,13 +356,18 @@ void setup() {
     WiFi.begin(WIFI_SSID, WIFI_PASS);
     lastWifiAttempt = millis();
 
-    StartWeather();
-
     Serial.print("Connecting");
     while (WiFi.status() != WL_CONNECTED) {
         delay(500);
         Serial.print(".");
     }
+
+    StartWeather();
+
+    const uint32_t now = millis();
+    lastCurrentRun = now;
+    lastHourlyRun = now - CURRENT_FETCH_INTERVAL_MS;
+    lastDailyRun = now - CURRENT_FETCH_INTERVAL_MS - HOURLY_FETCH_INTERVAL_MS;
 }
 
 void loop() {
