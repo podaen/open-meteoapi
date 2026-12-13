@@ -3,6 +3,10 @@
 //#define CONFIG_H
 #include <stdint.h>
 
+#ifdef CUSTOMCONFIG
+#include "open_meteoapi_custom_config.h"
+#else
+
 namespace OpenMeteoConfig {
     // Location
     static const float LATITUDE = 50.741f;
@@ -128,4 +132,4 @@ namespace OpenMeteoConfig {
         { "moonset", false }
     };
 }
-//#endif
+#endif

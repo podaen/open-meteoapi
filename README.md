@@ -4,7 +4,20 @@ This is a non-blocking library to get the weather data hourly, daily and current
 
 ## How to use. 
 
-Config your location, timezone and units in config.h. for more information visit [Open-Meteo Weather Forecast API docs](https://open-meteo.com/en/docs)
+Copy open_meteoapi_config.h to YOUR PROJECT FOLDER and rename it to open_meteoapi_custom_config.h 
+
+Remove those lines in your custom configuration file
+
+    #ifdef CUSTOMCONFIG
+    #include "open_meteoapi_custom_config.h"
+    #else
+
+    #endif
+
+Change your location, timezone and units in your open_meteoapi_custom_config.h. 
+for more information visit about unit and location go to [Open-Meteo Weather Forecast API docs](https://open-meteo.com/en/docs)
+
+    #pragma once
 
     namespace OpenMeteoConfig {
     // Location

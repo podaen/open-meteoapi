@@ -13,6 +13,8 @@
 #include <open_meteoapi.h>
 #include <open_meteoapi_config.h>
 
+//#define CUSTOMCONFIG;//To keep updates and custom configuration
+
 /*Wi-Fi*/
 const char* WIFI_SSID = "YOUR_SSID";
 const char* WIFI_PASS = "YOUR_PASSWORD";
