@@ -120,20 +120,17 @@ Do not call `secureClient.setInsecure()`: it turns off certificate verification.
 
 ## Set up the forecast in Open-Meteo Docs
 
-!!! The forecast can be configured in the `open_meteoapi_config.h` file (`src/open_meteoapi_config.h`). It holds the location, timezone, forecast range, units and the requested variables. The steps below explain how to choose these values with the Open-Meteo docs. !!!
+Forecast requests are configured in `src/open_meteoapi_config.h`. Edit the `OpenMeteoConfig` values in that file before compiling the sketch. The configuration controls the location, timezone, forecast range, units, optional API selections, and the weather variables included in current, hourly, and daily requests.
 
-Open the [Open-Meteo Weather Forecast API docs](https://open-meteo.com/en/docs). The page is an interactive request builder: select the location and variables, then review the generated API URL and response preview.
+Open the [Open-Meteo Weather Forecast API docs](https://open-meteo.com/en/docs) to review the available locations, timezones, units, and weather variables.
 
-1. **Set the location.** Enter decimal latitude and longitude. The example uses latitude `50.741` and longitude `4.0067`. For locations west of Greenwich, longitude is negative.
-2. **Set the timezone.** Choose the timezone for the location, such as `Europe/Berlin`. The API requires a timezone when daily values are requested; it also controls the local timestamps and day boundaries in the response.
-3. **Select the variables.** The current library requests a fixed set of variables. To see those fields in the docs response, select:
-   - **Daily:** minimum/maximum temperature, apparent minimum/maximum temperature, sunrise, sunset, rain sum, snowfall sum, maximum wind gusts, maximum wind speed, moon phase, dominant wind direction, moonrise, and weather code.
-   - **Hourly:** temperature at 2 m, weather code, rain, snowfall, and relative humidity at 2 m.
-   - **Current:** temperature at 2 m, weather code, rain, snowfall, and relative humidity at 2 m.
-4. **Choose the forecast length.** Daily results are controlled by the count passed to `getDaily()`. For example, `getDaily(daily, 1)` requests one day. Hourly results are controlled by the count passed to `getHourly()`; `getHourly(hourly, 5)` requests five hourly records. The docs have forecast-days and forecast-hours controls for trying these settings in the browser.
-5. **Match units.** The library defaults to Celsius, km/h, and mm. The docs use those same defaults. To choose other supported units, use `setTemperatureUnit("fahrenheit")`, `setWindSpeedUnit("mph")`, or `setPrecipitationUnit("inch")` before requesting data.
-6. **Check the preview.** Compare the generated API URL and JSON response with your sketch's location, timezone, selected fields, count, and units. The library only parses the fixed variables listed above; selecting additional variables in the docs does not add them to the library structs.
+1. **Set the location.** Update `LATITUDE` and `LONGITUDE` with decimal coordinates. The default example uses latitude `50.741` and longitude `4.0067`. For locations west of Greenwich, longitude is negative. `ELEVATION` can remain `"auto"` unless a specific elevation is required.
+2. **Set the timezone and forecast range.** Update `TIMEZONE`, `TIME_FORMAT`, `FORECAST_DAYS`, `PAST_DAYS`, and `HOURLY_COUNT` as needed. `HOURLY_COUNT` is limited to 48 by the library. The timezone controls local timestamps and day boundaries in the response.
+3. **Set the units and API options.** Update `TEMPERATURE_UNIT`, `WIND_SPEED_UNIT`, and `PRECIPITATION_UNIT` to supported Open-Meteo values. `CELL_SELECTION` and `MODEL` provide additional API request options; leave `MODEL` empty to use the API default.
+4. **Select the weather variables.** Set the `enabled` value for entries in `CURRENT_FIELDS`, `HOURLY_FIELDS`, and `DAILY_FIELDS`. The `name` value must match the corresponding variable name in the Open-Meteo API. The selected fields determine both the request and the values populated in the data structures.
+5. **Compare the configuration with the API docs.** Use the Open-Meteo docs to verify variable names, supported units, and available options. The generated request uses the values from `open_meteoapi_config.h`; changing selections in the browser does not change the library configuration.
 
+The library only populates fields that are enabled in the configuration and supported by the corresponding data structure. If a variable is disabled, its data structure member remains at its default value.
 The API docs list the available hourly and daily variables. To find meanings for `weather_code`, scroll down to **Weather variable documentation → WMO Weather interpretation codes (WW)**. The API returns a number; the table maps it to a description such as `0 = Clear sky`, `3 = Overcast`, `61 = Slight rain`, or `95 = Thunderstorm`. For the complete and current table, use the [WMO weather-code table in the API docs](https://open-meteo.com/en/docs).
 
 
