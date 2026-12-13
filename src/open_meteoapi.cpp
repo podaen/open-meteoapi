@@ -12,15 +12,6 @@
 
 
 namespace {
-    //const char* DAILY_FIELDS =
-    //    "temperature_2m_min,temperature_2m_max,sunrise,sunset,rain_sum,"
-    //    "snowfall_sum,wind_gusts_10m_max,wind_speed_10m_max,moon_phase,"
-    //    "wind_direction_10m_dominant,apparent_temperature_max,"
-    //    "apparent_temperature_min,moonrise,weather_code";
-    //const char* HOURLY_FIELDS =
-    //    "temperature_2m,weather_code,rain,snowfall,relative_humidity_2m";
-    //const char* CURRENT_FIELDS =
-    //    "temperature_2m,weather_code,rain,snowfall,relative_humidity_2m";  
 
     enum ErrorCode {
         ERR_NOT_INITIALIZED = -1001,
@@ -122,15 +113,6 @@ private:
     uint8_t _arrayIndex = 0;
     uint8_t _timeCount = 0;
 
-    //void assignCurrent(const String& key, const String& value) {
-    //    OpenMeteoCurrentData* d = static_cast<OpenMeteoCurrentData*>(_output);
-    //    if (key == "time") copyString(d->time, sizeof(d->time), value);
-    //    else if (key == "temperature_2m") d->temperature = parseFloatValue(value);
-    //    else if (key == "weather_code") d->weatherCode = parseIntValue(value);
-    //    else if (key == "rain") d->rain = parseFloatValue(value);
-    //    else if (key == "snowfall") d->snowfall = parseFloatValue(value);
-    //    else if (key == "relative_humidity_2m") d->relativeHumidity = parseFloatValue(value);
-    //}
     void assignCurrent(const String& key, const String& value) {
         OpenMeteoCurrentData* d = static_cast<OpenMeteoCurrentData*>(_output);
         if (key == "time") copyString(d->time, sizeof(d->time), value);
@@ -152,36 +134,6 @@ private:
         else if (key == "wind_gusts_10m") d->windGusts = parseFloatValue(value);
     }
 
-    //void assignArray(const String& key, uint8_t i, const String& value) {
-    //    if (_kind == KIND_DAILY) {
-    //        OpenMeteoDailyData* d = static_cast<OpenMeteoDailyData*>(_output);
-    //        if (key == "time") copyString(d[i].date, sizeof(d[i].date), value);
-    //        else if (key == "temperature_2m_min") d[i].temperatureMin = parseFloatValue(value);
-    //        else if (key == "temperature_2m_max") d[i].temperatureMax = parseFloatValue(value);
-    //        else if (key == "sunrise") copyString(d[i].sunrise, sizeof(d[i].sunrise), value);
-    //        else if (key == "sunset") copyString(d[i].sunset, sizeof(d[i].sunset), value);
-    //        else if (key == "rain_sum") d[i].rainSum = parseFloatValue(value);
-    //        else if (key == "snowfall_sum") d[i].snowfallSum = parseFloatValue(value);
-    //        else if (key == "wind_gusts_10m_max") d[i].windGustsMax = parseFloatValue(value);
-    //        else if (key == "wind_speed_10m_max") d[i].windSpeedMax = parseFloatValue(value);
-    //        else if (key == "moon_phase") d[i].moonPhase = parseFloatValue(value);
-    //        else if (key == "wind_direction_10m_dominant") d[i].windDirectionDominant = parseFloatValue(value);
-    //        else if (key == "apparent_temperature_max") d[i].apparentTemperatureMax = parseFloatValue(value);
-    //        else if (key == "apparent_temperature_min") d[i].apparentTemperatureMin = parseFloatValue(value);
-    //        else if (key == "moonrise") copyString(d[i].moonrise, sizeof(d[i].moonrise), value);
-    //        else if (key == "weather_code") d[i].weatherCode = parseIntValue(value);
-    //    }
-    //    else {
-    //        OpenMeteoHourlyData* d = static_cast<OpenMeteoHourlyData*>(_output);
-    //        if (key == "time") copyString(d[i].time, sizeof(d[i].time), value);
-    //        else if (key == "temperature_2m") d[i].temperature = parseFloatValue(value);
-    //        else if (key == "weather_code") d[i].weatherCode = parseIntValue(value);
-    //        else if (key == "rain") d[i].rain = parseFloatValue(value);
-    //        else if (key == "snowfall") d[i].snowfall = parseFloatValue(value);
-    //        else if (key == "relative_humidity_2m") d[i].relativeHumidity = parseFloatValue(value);
-    //        else if (key == "wind_speed_10m") d[i].windSpeed = parseFloatValue(value);
-    //    }
-    //}
     void assignArray(const String& key, uint8_t i, const String& value) {
         if (_kind == KIND_DAILY) {
             OpenMeteoDailyData* d = static_cast<OpenMeteoDailyData*>(_output);
@@ -506,8 +458,6 @@ int open_meteoapi::getDaily(OpenMeteoDailyData* out, uint8_t count) {
         return _lastError = ERR_BAD_ARGUMENT;
     setForecastDays(count);
     OpenMeteoJsonListener listener(KIND_DAILY, out, count);
-    //return request("daily", DAILY_FIELDS, count, listener);
-    //return request("daily", OpenMeteoConfig::DAILY_FIELDS, count, listener);
     String fields = makeFieldList(OpenMeteoConfig::DAILY_FIELDS,sizeof(OpenMeteoConfig::DAILY_FIELDS) / sizeof(OpenMeteoConfig::DAILY_FIELDS[0]));
     if (fields.length() == 0) return _lastError = ERR_BAD_ARGUMENT;
     return request("daily", fields.c_str(), count, listener);
@@ -517,8 +467,6 @@ int open_meteoapi::getHourly(OpenMeteoHourlyData* out, uint8_t count) {
     if (!out || count == 0 || count > OPEN_METEO_MAX_HOURLY)
         return _lastError = ERR_BAD_ARGUMENT;
     OpenMeteoJsonListener listener(KIND_HOURLY, out, count);
-    //return request("hourly", HOURLY_FIELDS, count, listener);
-    //return request("hourly", OpenMeteoConfig::HOURLY_FIELDS, count, listener);
     String fields = makeFieldList(OpenMeteoConfig::HOURLY_FIELDS,sizeof(OpenMeteoConfig::HOURLY_FIELDS) / sizeof(OpenMeteoConfig::HOURLY_FIELDS[0]));
     if (fields.length() == 0) return _lastError = ERR_BAD_ARGUMENT;
     return request("hourly", fields.c_str(), count, listener);
@@ -527,8 +475,6 @@ int open_meteoapi::getHourly(OpenMeteoHourlyData* out, uint8_t count) {
 int open_meteoapi::getCurrent(OpenMeteoCurrentData* out) {
     if (!out) return _lastError = ERR_BAD_ARGUMENT;
     OpenMeteoJsonListener listener(KIND_CURRENT, out, 1);
-    //return request("current", CURRENT_FIELDS, 1, listener);
-    //return request("current", OpenMeteoConfig::CURRENT_FIELDS, 1, listener);
     String fields = makeFieldList(OpenMeteoConfig::CURRENT_FIELDS,sizeof(OpenMeteoConfig::CURRENT_FIELDS) / sizeof(OpenMeteoConfig::CURRENT_FIELDS[0]));
     if (fields.length() == 0) return _lastError = ERR_BAD_ARGUMENT;
     return request("current", fields.c_str(), 1, listener);
