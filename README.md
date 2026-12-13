@@ -39,7 +39,7 @@ Then get the data* in the sketch
     const int result = weather.getHourly(hourlyData, HOURLY_PRINT_COUNT);
     const int result = weather.getDaily(dailyData, DAILY_PRINT_COUNT);
 
-Result 
+Then the weather data in your sketch looks like this. 
 
     currentData.temperature
     hourlyData[i].temperature
