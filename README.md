@@ -117,7 +117,7 @@ The output from the example sketch looks like this for the data structs (advance
 
 
     Port open<br>
-    Connecting....WiFi connected, IP: 192.168.0.145<br>
+    Connecting....WiFi connected, IP: 192.168.0.145 <br>
     
     Starting current weather request...<br>
     Current weather request returned after 1216 ms<br>
