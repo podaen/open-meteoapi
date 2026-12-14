@@ -70,18 +70,6 @@ Enter your personal wifi creditentials in sketch
     const char* WIFI_SSID = "YOUR_SSID";//YOUR_SSID
     const char* WIFI_PASS = "YOUR_PASSWORD";//YOUR_PASSWORD
 
-Get the data* in the sketch 
-*current, hourly and daily
-
-    const int result = weather.getCurrent(&currentData);
-    const int result = weather.getHourly(hourlyData, HOURLY_PRINT_COUNT);
-    const int result = weather.getDaily(dailyData, DAILY_PRINT_COUNT);
-
-Then the weather data looks like this. 
-
-    currentData.temperature
-    houryData[i].temperature
-    dailyData[i].temperatureMax
 
 ## How to install
 
