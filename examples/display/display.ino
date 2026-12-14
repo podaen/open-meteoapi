@@ -70,29 +70,6 @@ bool hasDailyWeatherData = false;
 
 
 // Update interval weatherdata and viewing mode
-WeatherRequestMode getNextWeatherMode(WeatherRequestMode mode) {
-    switch (mode) {
-    case WeatherRequestMode::Daily:
-        return WeatherRequestMode::Hourly;
-
-    case WeatherRequestMode::Hourly:
-    default:
-        return WeatherRequestMode::Daily;
-    }
-}
-bool requestWeather(WeatherRequestMode mode) {
-    switch (mode) {
-    case WeatherRequestMode::Daily:
-        return GetDailyWeather(weather, dailyData, OpenMeteoAppConfig::HOURLY_PRINT_COUNT);
-
-    case WeatherRequestMode::Hourly:
-        return GetHourlyWeather(weather, hourlyData, OpenMeteoAppConfig::DAILY_PRINT_COUNT);
-
-    default:
-        Serial.println("Invalid weather request mode");
-        return false;
-    }
-}
 void updateWeatherData() {
     if (updateWeatherData(weather, currentData, nextCurrentFetchAt, OpenMeteoAppConfig::CURRENT_FETCH_INTERVAL_MS, OpenMeteoAppConfig::REQUEST_RETRY_INTERVAL_MS)) {
         hasCurrentWeatherData = true;
