@@ -29,15 +29,14 @@ const char* WIFI_PASS = "YOUR_PASSWORD";//YOUR_PASSWORD
 constexpr uint32_t WIFI_RETRY_MS = 10000;
 bool wasConnected = false;
 bool timeConfigured = false;
+uint32_t lastWifiAttempt = 0;
 
 WiFiClientSecure secureClient;
-open_meteoapi weather;
 
+open_meteoapi weather;
 OpenMeteoCurrentData currentData;
 OpenMeteoHourlyData hourlyData[OpenMeteoAppConfig::HOURLY_GET_COUNT];
 OpenMeteoDailyData dailyData[OpenMeteoAppConfig::DAILY_GET_COUNT];
-
-uint32_t lastWifiAttempt = 0;
 
 uint32_t nextCurrentFetchAt = 0;
 uint32_t nextHourlyFetchAt = 0;
@@ -47,7 +46,11 @@ bool hasCurrentWeatherData = false;
 bool hasHourlyWeatherData = false;
 bool hasDailyWeatherData = false;
 
+uint32_t nextCurrentSimpleplotAt = 0;
+uint32_t nextHourlySimpleplotAt = 0;
 uint32_t nextDailySimpleplotAt = 0;
+
+uint32_t PlotDelay = 10000UL;
 
 const char* const DAYS_OF_THE_WEEK[7] = {
     "Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"
@@ -76,7 +79,7 @@ void PlotDailyWeatherAndTime() {
         return;
     }
 
-    nextDailySimpleplotAt = millis() + 60000UL;
+    nextDailySimpleplotAt = millis() + PlotDelay;
 
     Serial.println();
     Serial.println("Plot Daily weather data:");
@@ -113,6 +116,105 @@ void PlotDailyWeatherAndTime() {
 
         Serial.println();
     }
+    printLocalTime();
+
+    // Add physical plot/display code here.
+}
+void PlotCurrentWeatherAndTime() {
+    if (!hasCurrentWeatherData ||
+        !isDue(nextCurrentSimpleplotAt)) {
+        return;
+    }
+
+    nextCurrentSimpleplotAt = millis() + PlotDelay;
+
+    Serial.println();
+    Serial.println("Plot Current weather data:");
+
+    Serial.print("Time: ");
+    Serial.println(currentData.time);
+
+    Serial.print("Temperature: ");
+    Serial.println(currentData.temperature);
+
+    Serial.print("Relative humidity: ");
+    Serial.println(currentData.relativeHumidity);
+
+    Serial.print("Apparent temperature: ");
+    Serial.println(currentData.apparentTemperature);
+
+    Serial.print("Weather code: ");
+    Serial.println(currentData.weatherCode);
+
+    Serial.print("Rain: ");
+    Serial.println(currentData.rain);
+
+    Serial.print("Snowfall: ");
+    Serial.println(currentData.snowfall);
+
+    Serial.print("Wind speed: ");
+    Serial.println(currentData.windSpeed);
+
+    Serial.print("Wind direction: ");
+    Serial.println(currentData.windDirection);
+
+    Serial.print("Wind gusts: ");
+    Serial.println(currentData.windGusts);
+
+    printLocalTime();
+
+    // Add physical plot/display code here.
+}
+void PlotHourlyWeatherAndTime() {
+    if (!hasHourlyWeatherData ||
+        !isDue(nextHourlySimpleplotAt)) {
+        return;
+    }
+
+    nextHourlySimpleplotAt = millis() + PlotDelay;
+
+    Serial.println();
+    Serial.println("Plot Hourly weather data:");
+
+    for (uint8_t i = 0; i < OpenMeteoAppConfig::HOURLY_GET_COUNT; ++i) {
+        const OpenMeteoHourlyData& hour = hourlyData[i];
+
+        Serial.print("Hour ");
+        Serial.println(i + 1);
+
+        Serial.print("Time: ");
+        Serial.println(hour.time);
+
+        Serial.print("Temperature: ");
+        Serial.println(hour.temperature);
+
+        Serial.print("Relative humidity: ");
+        Serial.println(hour.relativeHumidity);
+
+        Serial.print("Weather code: ");
+        Serial.println(hour.weatherCode);
+
+        Serial.print("Rain: ");
+        Serial.println(hour.rain);
+
+        Serial.print("Snowfall: ");
+        Serial.println(hour.snowfall);
+
+        Serial.print("Cloud cover: ");
+        Serial.println(hour.cloudCover);
+
+        Serial.print("Wind speed: ");
+        Serial.println(hour.windSpeed);
+
+        Serial.print("Wind direction: ");
+        Serial.println(hour.windDirection);
+
+        Serial.print("Wind gusts: ");
+        Serial.println(hour.windGusts);
+
+        Serial.println();
+    }
+
     printLocalTime();
 
     // Add physical plot/display code here.
@@ -176,6 +278,8 @@ void loop() {
         return;
     }
 
-    updateWeatherData(false, false, true);
+    updateWeatherData(true, true, true);
+    PlotCurrentWeatherAndTime();
+    PlotHourlyWeatherAndTime();
     PlotDailyWeatherAndTime();
 }
