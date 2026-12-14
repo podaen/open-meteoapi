@@ -9,7 +9,24 @@
 
 #include <WiFi.h>
 #include <time.h>
+#include <esp_sntp.h>
+#include <open_meteoapi_print.h>
+#include <open_meteoapi_config.h>
 #include "open_meteoapi.h"
+
+extern open_meteoapi weather;
+
+extern OpenMeteoCurrentData currentData;
+extern OpenMeteoHourlyData hourlyData[];
+extern OpenMeteoDailyData dailyData[];
+
+extern uint32_t nextCurrentFetchAt;
+extern uint32_t nextHourlyFetchAt;
+extern uint32_t nextDailyFetchAt;
+
+extern bool hasCurrentWeatherData;
+extern bool hasHourlyWeatherData;
+extern bool hasDailyWeatherData;
 
 inline bool isDue(uint32_t nextFetchAt) {
     if (nextFetchAt == 0) {
@@ -27,7 +44,23 @@ inline void scheduleNextFetch(uint32_t& nextFetchAt,uint32_t fetchIntervalMs,boo
     nextFetchAt = millis() + interval;
 }
 
+inline bool& timeSynchronizedState() {
+    static bool synchronized = false;
+    return synchronized;
+}
+
+inline bool isTimeSynchronized() {
+    return timeSynchronizedState();
+}
+
 inline void updateTimeSync(const char* ntpServer,const char* timeZoneInfo,uint32_t syncIntervalMs) {
+
+    if (!timeSynchronizedState() &&
+        sntp_get_sync_status() == SNTP_SYNC_STATUS_COMPLETED) {
+        timeSynchronizedState() = true;
+        Serial.println("Time synchronized");
+        Serial.println();
+    }
 
     static uint32_t nextTimeSyncAt = 0;
 
@@ -43,7 +76,7 @@ inline void updateTimeSync(const char* ntpServer,const char* timeZoneInfo,uint32
 }
 
 inline bool GetCurrentWeather(open_meteoapi& weather, OpenMeteoCurrentData& data) {
-
+    Serial.println();
     Serial.println("Starting current weather request...");
 
     const uint32_t started = millis();
@@ -76,6 +109,7 @@ inline bool GetHourlyWeather(open_meteoapi& weather, OpenMeteoHourlyData* data, 
         return false;
     }
 
+    Serial.println();
     Serial.println("Starting hourly weather request...");
 
     const uint32_t started = millis();
@@ -108,6 +142,7 @@ inline bool GetDailyWeather(open_meteoapi& weather, OpenMeteoDailyData* data, ui
         return false;
     }
 
+    Serial.println();
     Serial.println("Starting daily weather request...");
 
     const uint32_t started = millis();
@@ -179,6 +214,55 @@ inline bool updateWeatherData(open_meteoapi& weather, OpenMeteoDailyData* data, 
         retryIntervalMs);
 
     return succeeded;
+}
+
+inline void updateWeatherData(bool current = false,bool hourly = true,bool daily = true) {
+
+    using namespace OpenMeteoAppConfig;
+
+    if (current && isDue(nextCurrentFetchAt)) {
+        hasCurrentWeatherData = false;
+
+        if (updateWeatherData(
+            weather,
+            currentData,
+            nextCurrentFetchAt,
+            CURRENT_FETCH_INTERVAL_MS,
+            REQUEST_RETRY_INTERVAL_MS)) {
+            hasCurrentWeatherData = true;
+            MeteoPrint::printCurrent(currentData);
+        }
+    }
+
+    if (hourly && isDue(nextHourlyFetchAt)) {
+        hasHourlyWeatherData = false;
+
+        if (updateWeatherData(
+            weather,
+            hourlyData,
+            HOURLY_GET_COUNT,
+            nextHourlyFetchAt,
+            HOURLY_FETCH_INTERVAL_MS,
+            REQUEST_RETRY_INTERVAL_MS)) {
+            hasHourlyWeatherData = true;
+            MeteoPrint::printHourly(hourlyData, HOURLY_GET_COUNT);
+        }
+    }
+
+    if (daily && isDue(nextDailyFetchAt)) {
+        hasDailyWeatherData = false;
+
+        if (updateWeatherData(
+            weather,
+            dailyData,
+            DAILY_GET_COUNT,
+            nextDailyFetchAt,
+            DAILY_FETCH_INTERVAL_MS,
+            REQUEST_RETRY_INTERVAL_MS)) {
+            hasDailyWeatherData = true;
+            MeteoPrint::printDaily(dailyData, DAILY_GET_COUNT);
+        }
+    }
 }
 
 #endif

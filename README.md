@@ -178,52 +178,84 @@ The API docs list the available hourly and daily variables. To find meanings for
     HTTPS connection succeeded
     Weather service initialized
     WiFi connected, IP: 192.168.0.145
-
     Synchronizing time with NTP server...
 
-    Showing clock display
+    Starting current weather request...
+    Current weather request returned after 1063 ms
+    --- Current weather ---
+    Temperature: 7.6 | Relative humidity: 96 | Rain: 0.1 | Snowfall: 0.0 | Weather code: 51 | 
+
+    Showing current weather display
+    Time synchronized
+
 
     Starting hourly weather request...
-    Hourly weather request returned after 1053 ms
+    Hourly weather request returned after 1072 ms
     --- Hourly forecast ---
-    Time: 2026-12-14T09:00
-    Temperature: 5.9 | Relative humidity: 96 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | Cloud cover: 100.0 | Wind speed: 13.0 | Is day: 1 | Soil temperature 0 cm: 5.3 | 
-    Time: 2026-12-14T10:00
-    Temperature: 6.6 | Relative humidity: 96 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | Cloud cover: 100.0 | Wind speed: 15.5 | Is day: 1 | Soil temperature 0 cm: 6.1 | 
-    Time: 2026-12-14T11:00
-    Temperature: 7.1 | Relative humidity: 97 | Rain: 0.2 | Snowfall: 0.0 | Weather code: 51 | Cloud cover: 100.0 | Wind speed: 16.6 | Is day: 1 | Soil temperature 0 cm: 6.7 | 
     Time: 2026-12-14T12:00
-    Temperature: 7.5 | Relative humidity: 96 | Rain: 0.4 | Snowfall: 0.0 | Weather code: 51 | Cloud cover: 100.0 | Wind speed: 18.0 | Is day: 1 | Soil temperature 0 cm: 7.0 | 
+    Temperature: 7.5 | Relative humidity: 96 | Rain: 0.2 | Snowfall: 0.0 | Weather code: 51 | Cloud cover: 100.0 | Wind speed: 17.3 | Is day: 1 | Soil temperature 0 cm: 7.1 | 
     Time: 2026-12-14T13:00
-    Temperature: 7.6 | Relative humidity: 96 | Rain: 0.5 | Snowfall: 0.0 | Weather code: 53 | Cloud cover: 100.0 | Wind speed: 17.3 | Is day: 1 | Soil temperature 0 cm: 7.2 | 
+    Temperature: 7.6 | Relative humidity: 96 | Rain: 0.3 | Snowfall: 0.0 | Weather code: 51 | Cloud cover: 100.0 | Wind speed: 17.6 | Is day: 1 | Soil temperature 0 cm: 7.2 | 
     Time: 2026-12-14T14:00
-    Temperature: 7.7 | Relative humidity: 96 | Rain: 0.2 | Snowfall: 0.0 | Weather code: 51 | Cloud cover: 100.0 | Wind speed: 15.8 | Is day: 1 | Soil temperature 0 cm: 7.3 | 
+    Temperature: 7.8 | Relative humidity: 96 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | Cloud cover: 100.0 | Wind speed: 16.9 | Is day: 1 | Soil temperature 0 cm: 7.5 | 
+    Time: 2026-12-14T15:00
+    Temperature: 8.0 | Relative humidity: 95 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | Cloud cover: 100.0 | Wind speed: 18.0 | Is day: 1 | Soil temperature 0 cm: 7.6 | 
+    Time: 2026-12-14T16:00
+    Temperature: 8.2 | Relative humidity: 95 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | Cloud cover: 100.0 | Wind speed: 17.6 | Is day: 1 | Soil temperature 0 cm: 7.7 | 
+    Time: 2026-12-14T17:00
+    Temperature: 8.4 | Relative humidity: 95 | Rain: 0.0 | Snowfall: 0.0 | Weather code: 3 | Cloud cover: 100.0 | Wind speed: 16.6 | Is day: 0 | Soil temperature 0 cm: 7.9 | 
 
-    Showing clock display
-    Time is synchronized with NTP
-    Time: 09:52:23 | Day: Mo | Date: 14-12-2026
+    Showing hourly weather display
 
     Starting daily weather request...
-    Daily weather request returned after 1061 ms
+    Daily weather request returned after 1077 ms
     --- Daily forecast ---
     Date: 2026-12-14
-    Weather code: 53 | Temperature maximum: 9.4 | Temperature minimum: 3.5 | Apparent temperature maximum: 6.4 | Apparent temperature minimum: 0.5 | Sunrise: 2026-12-14T08:38 | Sunset: 2026-12-14T16:38 | Rain sum: 1.3 | Snowfall sum: 0.0 | Wind speed maximum: 19.1 | Wind gusts maximum: 36.7 | Wind direction dominant: 223.0 | Moon phase: 0.16 | Moonrise: 2026-12-14T12:00 | 
+    Weather code: 51 | Temperature maximum: 9.6 | Temperature minimum: 3.5 | Apparent temperature maximum: 7.0 | Apparent temperature minimum: 0.5 | Sunrise: 2026-12-14T08:38 | Sunset: 2026-12-14T16:38 | Rain sum: 0.9 | Snowfall sum: 0.0 | Wind speed maximum: 18.7 | Wind gusts maximum: 33.8 | Wind direction dominant: 223.0 | Moon phase: 0.16 | Moonrise: 2026-12-14T12:00 | 
     Date: 2026-12-15
-    Weather code: 3 | Temperature maximum: 10.5 | Temperature minimum: 9.0 | Apparent temperature maximum: 7.6 | Apparent temperature minimum: 5.9 | Sunrise: 2026-12-15T08:39 | Sunset: 2026-12-15T16:38 | Rain sum: 0.0 | Snowfall sum: 0.0 | Wind speed maximum: 19.4 | Wind gusts maximum: 36.0 | Wind direction dominant: 211.0 | Moon phase: 0.19 | Moonrise: 2026-12-15T12:14 | 
+    Weather code: 3 | Temperature maximum: 10.4 | Temperature minimum: 8.5 | Apparent temperature maximum: 8.0 | Apparent temperature minimum: 5.7 | Sunrise: 2026-12-15T08:39 | Sunset: 2026-12-15T16:38 | Rain sum: 0.0 | Snowfall sum: 0.0 | Wind speed maximum: 18.7 | Wind gusts maximum: 33.1 | Wind direction dominant: 209.0 | Moon phase: 0.19 | Moonrise: 2026-12-15T12:14 | 
     Date: 2026-12-16
-    Weather code: 3 | Temperature maximum: 9.5 | Temperature minimum: 6.3 | Apparent temperature maximum: 6.4 | Apparent temperature minimum: 1.7 | Sunrise: 2026-12-16T08:40 | Sunset: 2026-12-16T16:39 | Rain sum: 0.0 | Snowfall sum: 0.0 | Wind speed maximum: 22.2 | Wind gusts maximum: 40.7 | Wind direction dominant: 193.0 | Moon phase: 0.22 | Moonrise: 2026-12-16T12:26 | 
+    Weather code: 3 | Temperature maximum: 10.1 | Temperature minimum: 6.3 | Apparent temperature maximum: 6.6 | Apparent temperature minimum: 1.8 | Sunrise: 2026-12-16T08:40 | Sunset: 2026-12-16T16:39 | Rain sum: 0.0 | Snowfall sum: 0.0 | Wind speed maximum: 23.2 | Wind gusts maximum: 41.0 | Wind direction dominant: 194.0 | Moon phase: 0.22 | Moonrise: 2026-12-16T12:26 | 
+
+    Showing clock display
+    Time: 12:30:54 | Day: Mo | Date: 14-12-2026
+
+    Showing current weather display
 
     Showing daily weather display
+
+    Showing hourly weather display
+
+    Starting current weather request...
+    Current weather request returned after 1060 ms
+    --- Current weather ---
+    Temperature: 7.6 | Relative humidity: 96 | Rain: 0.1 | Snowfall: 0.0 | Weather code: 51 | 
+
+    Showing clock display
+
+    Showing current weather display
+
+    Showing daily weather display
+
     Showing hourly weather display
 
     Showing clock display
+
+    Showing current weather display
+
+    Starting current weather request...
+    Current weather request returned after 1066 ms
+    --- Current weather ---
+    Temperature: 7.6 | Relative humidity: 96 | Rain: 0.1 | Snowfall: 0.0 | Weather code: 51 | 
+
     Showing daily weather display
+
     Showing hourly weather display
 
     Showing clock display
-    Showing daily weather display
-    Showing hourly weather display
 
-    Showing clock display
+    Showing current weather display
+
     Showing daily weather display
-    Showing hourly weather display
+
+    ...

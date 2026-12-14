@@ -24,8 +24,8 @@
 
 
 /*Wi-Fi*/
-const char* WIFI_SSID = "YOUR_SSID";
-const char* WIFI_PASS = "YOUR_PASSWORD";
+const char* WIFI_SSID = "YOUR_SSID";//YOUR_SSID
+const char* WIFI_PASS = "YOUR_PASSWORD";//YOUR_PASSWORD
 constexpr uint32_t WIFI_RETRY_MS = 10000;
 bool wasConnected = false;
 bool timeConfigured = false;
@@ -34,31 +34,88 @@ WiFiClientSecure secureClient;
 open_meteoapi weather;
 
 OpenMeteoCurrentData currentData;
-OpenMeteoHourlyData hourlyData[OpenMeteoAppConfig::HOURLY_PRINT_COUNT];
-OpenMeteoDailyData dailyData[OpenMeteoAppConfig::DAILY_PRINT_COUNT];
+OpenMeteoHourlyData hourlyData[OpenMeteoAppConfig::HOURLY_GET_COUNT];
+OpenMeteoDailyData dailyData[OpenMeteoAppConfig::DAILY_GET_COUNT];
 
 uint32_t lastWifiAttempt = 0;
-uint32_t lastTimePrint = 0;
-uint32_t lastCurrentRun = 0;
-uint32_t lastHourlyRun = 0;
-uint32_t lastDailyRun = 0;
 
+uint32_t nextCurrentFetchAt = 0;
+uint32_t nextHourlyFetchAt = 0;
+uint32_t nextDailyFetchAt = 0;
+
+bool hasCurrentWeatherData = false;
+bool hasHourlyWeatherData = false;
+bool hasDailyWeatherData = false;
+
+uint32_t nextDailySimpleplotAt = 0;
 
 const char* const DAYS_OF_THE_WEEK[7] = {
     "Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"
 };
 
-// Returns true when the task is due and marks it as run.
-bool isTaskDue(uint32_t& lastRun, uint32_t intervalMs) {
-    const uint32_t now = millis();
+void printLocalTime() {
+    struct tm timeInfo;
 
-    if (lastRun != 0 &&
-        static_cast<uint32_t>(now - lastRun) < intervalMs) {
-        return false;
+    if (!getLocalTime(&timeInfo, 1000)) {
+        Serial.println("Current time is not available");
+        return;
     }
 
-    lastRun = now;
-    return true;
+    char timeText[24];
+    strftime(timeText, sizeof(timeText), "%Y-%m-%d %H:%M:%S", &timeInfo);
+
+    Serial.print("Current local time: ");
+    Serial.print(DAYS_OF_THE_WEEK[timeInfo.tm_wday]);
+    Serial.print(", ");
+    Serial.println(timeText);
+}
+void PlotDailyWeatherAndTime() {
+
+    if (!hasDailyWeatherData ||
+        !isDue(nextDailySimpleplotAt)) {
+        return;
+    }
+
+    nextDailySimpleplotAt = millis() + 60000UL;
+
+    Serial.println();
+    Serial.println("Plot Daily weather data:");
+
+    for (uint8_t i = 0; i < OpenMeteoAppConfig::DAILY_GET_COUNT; ++i) {
+        const OpenMeteoDailyData& day = dailyData[i];
+
+        Serial.print("Day ");
+        Serial.println(i + 1);
+
+        Serial.print("Date: ");
+        Serial.println(day.date);
+
+        Serial.print("Sunrise: ");
+        Serial.println(day.sunrise);
+
+        Serial.print("Sunset: ");
+        Serial.println(day.sunset);
+
+        Serial.print("Weather code: ");
+        Serial.println(day.weatherCode);
+
+        Serial.print("Temperature maximum: ");
+        Serial.println(day.temperatureMax);
+
+        Serial.print("Temperature minimum: ");
+        Serial.println(day.temperatureMin);
+
+        Serial.print("Rain sum: ");
+        Serial.println(day.rainSum);
+
+        Serial.print("Wind speed maximum: ");
+        Serial.println(day.windSpeedMax);
+
+        Serial.println();
+    }
+    printLocalTime();
+
+    // Add physical plot/display code here.
 }
 
 void handleWiFi() {
@@ -86,20 +143,6 @@ void handleWiFi() {
     }
 }
 
-void StartWeather() {
-    //weather.begin(secureClient);   // location, timezone from config
-    //weather.setCACert(rootCA);
-
-    // No CA certificate is loaded in this example. Use setCACert() for production.
-    secureClient.setInsecure();
-    weather.begin(secureClient);
-    weather.setTimeout(OpenMeteoAppConfig::HTTP_TIMEOUT_MS);
-
-    //weather.interval = 15000;
-
-    Serial.println("Weather service initialized");
-}
-
 void setup() {
     Serial.begin(115200);
     delay(100);
@@ -114,14 +157,18 @@ void setup() {
         Serial.print(".");
     }
 
-    StartWeather();
+    //weather.begin(secureClient);   // location, timezone from config
+    //weather.setCACert(rootCA);
 
-    const uint32_t now = millis();
-    lastCurrentRun = now;
-    lastHourlyRun = now - OpenMeteoAppConfig::CURRENT_FETCH_INTERVAL_MS;
-    lastDailyRun = now - OpenMeteoAppConfig::CURRENT_FETCH_INTERVAL_MS - OpenMeteoAppConfig::HOURLY_FETCH_INTERVAL_MS;
+    // No CA certificate is loaded in this example. Use setCACert() for production.
+    secureClient.setInsecure();
+    weather.begin(secureClient);
+    weather.setTimeout(OpenMeteoAppConfig::HTTP_TIMEOUT_MS);
+
+    //weather.interval = 15000;
+
+    Serial.println("Weather service initialized");
 }
-
 void loop() {
     handleWiFi();
 
@@ -129,27 +176,6 @@ void loop() {
         return;
     }
 
-    if (isTaskDue(lastCurrentRun, OpenMeteoAppConfig::CURRENT_FETCH_INTERVAL_MS)) {
-        if (!GetCurrentWeather(weather, currentData)) {
-            Serial.println("Current weather fetch skipped.");
-        }
-    }
-
-    if (isTaskDue(lastHourlyRun, OpenMeteoAppConfig::HOURLY_FETCH_INTERVAL_MS)) {
-        if (!GetHourlyWeather(
-            weather,
-            hourlyData,
-            OpenMeteoAppConfig::HOURLY_PRINT_COUNT)) {
-            Serial.println("Hourly weather fetch skipped.");
-        }
-    }
-
-    if (isTaskDue(lastDailyRun, OpenMeteoAppConfig::DAILY_FETCH_INTERVAL_MS)) {
-        if (!GetDailyWeather(
-            weather,
-            dailyData,
-            OpenMeteoAppConfig::DAILY_PRINT_COUNT)) {
-            Serial.println("Daily weather fetch skipped.");
-        }
-    }
+    updateWeatherData(false, false, true);
+    PlotDailyWeatherAndTime();
 }

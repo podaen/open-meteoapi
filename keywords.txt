@@ -19,9 +19,6 @@ lastErrorMessage	KEYWORD2
 isDue	KEYWORD2
 scheduleNextFetch	KEYWORD2
 updateTimeSync	KEYWORD2
-GetCurrentWeather	KEYWORD2
-GetHourlyWeather	KEYWORD2
-GetDailyWeather	KEYWORD2
 
 OPEN_METEO_MAX_DAILY	LITERAL1
 OPEN_METEO_MAX_HOURLY	LITERAL1
