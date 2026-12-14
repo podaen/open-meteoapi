@@ -63,7 +63,7 @@ enum class DisplayPhase {
     Weather
 };
 // Weather contains Daily and Hourly
-// so displays Clock -> Daily -> Clock -> Hourly
+// so displays Clock -> Current -> Daily -> Hourly -> Clock -> ...
 
 WeatherRequestMode displayedWeatherMode = WeatherRequestMode::Daily;
 DisplayPhase displayPhase = DisplayPhase::Clock;
