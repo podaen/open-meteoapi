@@ -6,6 +6,7 @@
 */
 
 // this example is scheduling getdata and uses a subroutine to switch between the diffrent data arrays
+// Clock -> Daily -> Hourly -> Clock -> Daily -> Hourly -> ...
 
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
@@ -38,7 +39,7 @@ uint32_t nextDailyFetchAt = 0;
 
 WiFiClientSecure secureClient;
 open_meteoapi weather;
-OpenMeteoCurrentData currentData;
+//OpenMeteoCurrentData currentData;
 OpenMeteoHourlyData hourlyData[OpenMeteoAppConfig::HOURLY_PRINT_COUNT];
 OpenMeteoDailyData dailyData[OpenMeteoAppConfig::DAILY_PRINT_COUNT];
 
@@ -57,8 +58,8 @@ enum class DisplayPhase {
     Clock,
     Weather
 };
-// Weather contains Daily and Hourly
-// so displays Clock -> Daily -> Clock -> Hourly
+// Weather contains Daily and Hourly.
+
 
 WeatherRequestMode displayedWeatherMode = WeatherRequestMode::Daily;
 DisplayPhase displayPhase = DisplayPhase::Clock;
@@ -71,10 +72,10 @@ bool hasDailyWeatherData = false;
 
 // Update interval weatherdata and viewing mode
 void updateWeatherData() {
-    if (updateWeatherData(weather, currentData, nextCurrentFetchAt, OpenMeteoAppConfig::CURRENT_FETCH_INTERVAL_MS, OpenMeteoAppConfig::REQUEST_RETRY_INTERVAL_MS)) {
-        hasCurrentWeatherData = true;
-        MeteoPrint::printCurrent(currentData);
-    }
+    //if (updateWeatherData(weather, currentData, nextCurrentFetchAt, OpenMeteoAppConfig::CURRENT_FETCH_INTERVAL_MS, OpenMeteoAppConfig::REQUEST_RETRY_INTERVAL_MS)) {
+    //    hasCurrentWeatherData = true;
+    //    MeteoPrint::printCurrent(currentData);
+    //}
 
     if (updateWeatherData(weather, hourlyData, OpenMeteoAppConfig::HOURLY_PRINT_COUNT, nextHourlyFetchAt, OpenMeteoAppConfig::HOURLY_FETCH_INTERVAL_MS, OpenMeteoAppConfig::REQUEST_RETRY_INTERVAL_MS)) {
         hasHourlyWeatherData = true;
@@ -91,7 +92,14 @@ void updateWeatherData() {
 bool showClockScreen() {
     Serial.println("Showing clock display");
 
-    MeteoPrint::printTime(DAYS_OF_THE_WEEK);
+    if (sntp_get_sync_status() == SNTP_SYNC_STATUS_COMPLETED) {
+        Serial.println("Time is synchronized with NTP");
+        MeteoPrint::printTime(DAYS_OF_THE_WEEK);
+    }
+    else {
+        //time is get from esp time function
+    }
+
     //enter your code here to display
 
     displayPhase = DisplayPhase::Clock;
