@@ -25,8 +25,6 @@
 #else
 #include <open_meteoapi_config.h>
 #endif // CUSTOMCONFIG
-#include <open_meteoapi_get.h>
-#include <open_meteoapi_print.h>
 
 
 class OpenMeteoJsonListener;

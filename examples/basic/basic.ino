@@ -12,16 +12,17 @@
 #include <JsonStreamingParser.h>
 #include <open_meteoapi.h>
 #include <open_meteoapi_get.h>
+#include <open_meteoapi_print.h>
 
 //#define CUSTOMCONFIG;//To keep updates and custom configuration
 
 #ifdef CUSTOMCONFIG
-    #include "open_meteoapi_custom_config.h"
+#include "open_meteoapi_custom_config.h"
 #else
-    #include <open_meteoapi_config.h>
+#include <open_meteoapi_config.h>
 #endif // CUSTOMCONFIG
 
-#include "open_meteoapi_print.h"
+
 
 
 /*Wi-Fi*/
@@ -35,8 +36,8 @@ WiFiClientSecure secureClient;
 open_meteoapi weather;
 
 OpenMeteoCurrentData currentData;
-OpenMeteoHourlyData hourlyData[HOURLY_PRINT_COUNT];
-OpenMeteoDailyData dailyData[DAILY_PRINT_COUNT];
+OpenMeteoHourlyData hourlyData[OpenMeteoAppConfig::HOURLY_PRINT_COUNT];
+OpenMeteoDailyData dailyData[OpenMeteoAppConfig::DAILY_PRINT_COUNT];
 
 uint32_t lastWifiAttempt = 0;
 uint32_t lastTimePrint = 0;
@@ -50,11 +51,14 @@ const char* const DAYS_OF_THE_WEEK[7] = {
 };
 
 // Returns true when the task is due and marks it as run.
-bool isDue(uint32_t& lastRun, uint32_t intervalMs) {
+bool isTaskDue(uint32_t& lastRun, uint32_t intervalMs) {
     const uint32_t now = millis();
-    if (lastRun != 0 && static_cast<uint32_t>(now - lastRun) < intervalMs) {
+
+    if (lastRun != 0 &&
+        static_cast<uint32_t>(now - lastRun) < intervalMs) {
         return false;
     }
+
     lastRun = now;
     return true;
 }
@@ -69,7 +73,7 @@ void handleWiFi() {
             Serial.println(WiFi.localIP());
 
             // Starts SNTP in the background. getLocalTime() does not wait for it.
-            configTzTime(TZ_INFO, NTP_SERVER);
+            configTzTime(OpenMeteoAppConfig::TZ_INFO, OpenMeteoAppConfig::NTP_SERVER);
             timeConfigured = true;
         }
         else {
@@ -91,7 +95,7 @@ void StartWeather() {
     // No CA certificate is loaded in this example. Use setCACert() for production.
     secureClient.setInsecure();
     weather.begin(secureClient);
-    weather.setTimeout(HTTP_TIMEOUT_MS);
+    weather.setTimeout(OpenMeteoAppConfig::HTTP_TIMEOUT_MS);
 
     //weather.interval = 15000;
 
@@ -116,28 +120,38 @@ void setup() {
 
     const uint32_t now = millis();
     lastCurrentRun = now;
-    lastHourlyRun = now - CURRENT_FETCH_INTERVAL_MS;
-    lastDailyRun = now - CURRENT_FETCH_INTERVAL_MS - HOURLY_FETCH_INTERVAL_MS;
+    lastHourlyRun = now - OpenMeteoAppConfig::CURRENT_FETCH_INTERVAL_MS;
+    lastDailyRun = now - OpenMeteoAppConfig::CURRENT_FETCH_INTERVAL_MS - OpenMeteoAppConfig::HOURLY_FETCH_INTERVAL_MS;
 }
 
 void loop() {
     handleWiFi();
 
-    if (isDue(lastCurrentRun, CURRENT_FETCH_INTERVAL_MS)) {
+    if (WiFi.status() != WL_CONNECTED) {
+        return;
+    }
+
+    if (isTaskDue(lastCurrentRun, OpenMeteoAppConfig::CURRENT_FETCH_INTERVAL_MS)) {
         if (!GetCurrentWeather(weather, currentData)) {
-            Serial.println("Weather fetch skipped (using cached data).");
+            Serial.println("Current weather fetch skipped.");
         }
     }
 
-    if (isDue(lastHourlyRun, HOURLY_FETCH_INTERVAL_MS)) {
-        if (!GetHourlyWeather(weather, hourlyData, HOURLY_PRINT_COUNT)) {
-            Serial.println("Weather fetch skipped (using cached data).");
+    if (isTaskDue(lastHourlyRun, OpenMeteoAppConfig::HOURLY_FETCH_INTERVAL_MS)) {
+        if (!GetHourlyWeather(
+            weather,
+            hourlyData,
+            OpenMeteoAppConfig::HOURLY_PRINT_COUNT)) {
+            Serial.println("Hourly weather fetch skipped.");
         }
     }
 
-    if (isDue(lastDailyRun, DAILY_FETCH_INTERVAL_MS)) {
-        if (!GetDailyWeather(weather, dailyData, DAILY_PRINT_COUNT)) {
-            Serial.println("Weather fetch skipped (using cached data).");
+    if (isTaskDue(lastDailyRun, OpenMeteoAppConfig::DAILY_FETCH_INTERVAL_MS)) {
+        if (!GetDailyWeather(
+            weather,
+            dailyData,
+            OpenMeteoAppConfig::DAILY_PRINT_COUNT)) {
+            Serial.println("Daily weather fetch skipped.");
         }
     }
 }
