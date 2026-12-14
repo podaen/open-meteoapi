@@ -7,7 +7,40 @@
 #ifndef _open_meteoapi_get_h
 #define _open_meteoapi_get_h
 
+#include <WiFi.h>
+#include <time.h>
 #include "open_meteoapi.h"
+
+inline bool isDue(uint32_t nextFetchAt) {
+    if (nextFetchAt == 0) {
+        return true;
+    }
+
+    return static_cast<int32_t>(millis() - nextFetchAt) >= 0;
+}
+
+inline void scheduleNextFetch(uint32_t& nextFetchAt,uint32_t fetchIntervalMs,bool requestSucceeded,uint32_t retryIntervalMs) {
+
+    const uint32_t interval =
+        requestSucceeded ? fetchIntervalMs : retryIntervalMs;
+
+    nextFetchAt = millis() + interval;
+}
+
+inline void updateTimeSync(const char* ntpServer,const char* timeZoneInfo,uint32_t syncIntervalMs) {
+
+    static uint32_t nextTimeSyncAt = 0;
+
+    if (WiFi.status() != WL_CONNECTED ||
+        !isDue(nextTimeSyncAt)) {
+        return;
+    }
+
+    Serial.println("Synchronizing time with NTP server...");
+    configTzTime(timeZoneInfo, ntpServer);
+
+    nextTimeSyncAt = millis() + syncIntervalMs;
+}
 
 inline bool GetCurrentWeather(open_meteoapi& weather,OpenMeteoCurrentData& data) {
 

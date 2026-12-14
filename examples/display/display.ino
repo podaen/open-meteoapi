@@ -30,40 +30,19 @@
 const char* WIFI_SSID = "YOUR_SSID";//YOUR_SSID
 const char* WIFI_PASS = "YOUR_PASSWORD";//YOUR_PASSWORD
 constexpr uint32_t WIFI_RETRY_MS = 10000;
+uint32_t lastWifiAttempt = 0;
+bool wasConnected = false;
 
-/*Time*/
-const char* NTP_SERVER = "pool.ntp.org";
-const char* TZ_INFO = "CET-1CEST,M3.5.0,M10.5.0/3"; // Europe/Berlin
-constexpr uint32_t TIME_SYNC_INTERVAL_MS = 86400000UL; // 24 hours
-uint32_t nextTimeSyncAt = 0;
-
-/*Polling intervals*/
-constexpr uint32_t INITIAL_HOURLY_DELAY_MS = 10000;//startup get data delay
-constexpr uint32_t INITIAL_DAILY_DELAY_MS = 20000;//startup get data delay
-
-constexpr uint32_t CURRENT_FETCH_INTERVAL_MS = 60000;// 3000;//60000 every 60 seconds
-constexpr uint32_t HOURLY_FETCH_INTERVAL_MS = 900000;// 5000;//900000 every 15 minutes
-constexpr uint32_t DAILY_FETCH_INTERVAL_MS = 3600000;// 7000;//3600000 every 60 minutes
-
-constexpr uint32_t REQUEST_RETRY_INTERVAL_MS = 10000;
 uint32_t nextCurrentFetchAt = 0;
 uint32_t nextHourlyFetchAt = 0;
 uint32_t nextDailyFetchAt = 0;
 
-/*Request sizes*/
-constexpr uint8_t HOURLY_PRINT_COUNT = 6;
-constexpr uint8_t DAILY_PRINT_COUNT = 3;
-constexpr uint16_t HTTP_TIMEOUT_MS = 15000;
-
 WiFiClientSecure secureClient;
 open_meteoapi weather;
-
 OpenMeteoCurrentData currentData;
-OpenMeteoHourlyData hourlyData[HOURLY_PRINT_COUNT];
-OpenMeteoDailyData dailyData[DAILY_PRINT_COUNT];
+OpenMeteoHourlyData hourlyData[OpenMeteoAppConfig::HOURLY_PRINT_COUNT];
+OpenMeteoDailyData dailyData[OpenMeteoAppConfig::DAILY_PRINT_COUNT];
 
-uint32_t lastWifiAttempt = 0;
-bool wasConnected = false;
 
 const char* const DAYS_OF_THE_WEEK[7] = {
     "Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"
@@ -82,8 +61,6 @@ enum class DisplayPhase {
 // Weather contains Daily and Hourly
 // so displays Clock -> Daily -> Clock -> Hourly
 
-constexpr uint32_t CLOCK_SCREEN_DURATION_MS = 10000;
-constexpr uint32_t WEATHER_SCREEN_DURATION_MS = 10000;
 
 WeatherRequestMode displayedWeatherMode = WeatherRequestMode::Daily;
 DisplayPhase displayPhase = DisplayPhase::Clock;
@@ -93,30 +70,6 @@ bool hasCurrentWeatherData = false;
 bool hasHourlyWeatherData = false;
 bool hasDailyWeatherData = false;
 
-
-// Scheduling get data
-bool isDue(uint32_t nextFetchAt) {
-    if (nextFetchAt == 0) {
-        return true;
-    }
-
-    return static_cast<int32_t>(millis() - nextFetchAt) >= 0;
-}
-void scheduleNextFetch(uint32_t& nextFetchAt, uint32_t fetchIntervalMs, bool requestSucceeded) {
-    const uint32_t interval = requestSucceeded ? fetchIntervalMs : REQUEST_RETRY_INTERVAL_MS;
-    nextFetchAt = millis() + interval;
-}
-
-// Reads the local time.
-void updateTimeSync() {
-    if (WiFi.status() != WL_CONNECTED || !isDue(nextTimeSyncAt)) {
-        return;
-    }
-
-    Serial.println("Synchronizing time with NTP server...");
-    configTzTime(TZ_INFO, NTP_SERVER);
-    nextTimeSyncAt = millis() + TIME_SYNC_INTERVAL_MS;
-}
 
 // Update interval weatherdata and viewing mode
 WeatherRequestMode getNextWeatherMode(WeatherRequestMode mode) {
@@ -132,10 +85,10 @@ WeatherRequestMode getNextWeatherMode(WeatherRequestMode mode) {
 bool requestWeather(WeatherRequestMode mode) {
     switch (mode) {
     case WeatherRequestMode::Daily:
-        return GetDailyWeather(weather, dailyData, DAILY_PRINT_COUNT);
+        return GetDailyWeather(weather, dailyData, OpenMeteoAppConfig::HOURLY_PRINT_COUNT);
 
     case WeatherRequestMode::Hourly:
-        return GetHourlyWeather(weather, hourlyData, HOURLY_PRINT_COUNT);
+        return GetHourlyWeather(weather, hourlyData, OpenMeteoAppConfig::DAILY_PRINT_COUNT);
 
     default:
         Serial.println("Invalid weather request mode");
@@ -148,6 +101,7 @@ void updateWeatherData() {
 
         if (succeeded) {
             hasCurrentWeatherData = true;
+            MeteoPrint::printCurrent(currentData);
         }
         else if (hasCurrentWeatherData) {
             Serial.println("Current weather fetch failed; using cached data.");
@@ -156,10 +110,7 @@ void updateWeatherData() {
             Serial.println("Current weather fetch failed; no cached data available.");
         }
 
-        scheduleNextFetch(
-            nextCurrentFetchAt,
-            CURRENT_FETCH_INTERVAL_MS,
-            succeeded);
+        scheduleNextFetch(nextCurrentFetchAt, OpenMeteoAppConfig::CURRENT_FETCH_INTERVAL_MS, succeeded, OpenMeteoAppConfig::REQUEST_RETRY_INTERVAL_MS);
     }
 
     if (isDue(nextHourlyFetchAt)) {
@@ -168,6 +119,7 @@ void updateWeatherData() {
 
         if (succeeded) {
             hasHourlyWeatherData = true;
+            MeteoPrint::printHourly(hourlyData, OpenMeteoAppConfig::HOURLY_PRINT_COUNT);
         }
         else if (hasHourlyWeatherData) {
             Serial.println("Hourly weather fetch failed; using cached data.");
@@ -176,18 +128,15 @@ void updateWeatherData() {
             Serial.println("Hourly weather fetch failed; no cached data available.");
         }
 
-        scheduleNextFetch(
-            nextHourlyFetchAt,
-            HOURLY_FETCH_INTERVAL_MS,
-            succeeded);
+        scheduleNextFetch(nextHourlyFetchAt, OpenMeteoAppConfig::HOURLY_FETCH_INTERVAL_MS, succeeded, OpenMeteoAppConfig::REQUEST_RETRY_INTERVAL_MS);
     }
 
     if (isDue(nextDailyFetchAt)) {
-        const bool succeeded =
-            requestWeather(WeatherRequestMode::Daily);
+        const bool succeeded = requestWeather(WeatherRequestMode::Daily);
 
         if (succeeded) {
             hasDailyWeatherData = true;
+            MeteoPrint::printDaily(dailyData, OpenMeteoAppConfig::DAILY_PRINT_COUNT);
         }
         else if (hasDailyWeatherData) {
             Serial.println("Daily weather fetch failed; using cached data.");
@@ -196,10 +145,7 @@ void updateWeatherData() {
             Serial.println("Daily weather fetch failed; no cached data available.");
         }
 
-        scheduleNextFetch(
-            nextDailyFetchAt,
-            DAILY_FETCH_INTERVAL_MS,
-            succeeded);
+        scheduleNextFetch(nextDailyFetchAt, OpenMeteoAppConfig::DAILY_FETCH_INTERVAL_MS, succeeded, OpenMeteoAppConfig::REQUEST_RETRY_INTERVAL_MS);
     }
 }
 
@@ -210,7 +156,7 @@ bool showClockScreen() {
     MeteoPrint::printTime(DAYS_OF_THE_WEEK);
 
     displayPhase = DisplayPhase::Clock;
-    displayUntil = millis() + CLOCK_SCREEN_DURATION_MS;
+    displayUntil = millis() + OpenMeteoAppConfig::CLOCK_SCREEN_DURATION_MS;
     return true;
 }
 bool showWeatherScreen(WeatherRequestMode mode) {
@@ -240,7 +186,7 @@ bool showWeatherScreen(WeatherRequestMode mode) {
 
     displayedWeatherMode = mode;
     displayPhase = DisplayPhase::Weather;
-    displayUntil = millis() + WEATHER_SCREEN_DURATION_MS;
+    displayUntil = millis() + OpenMeteoAppConfig::WEATHER_SCREEN_DURATION_MS;
     return true;
 }
 void updateDisplay() {
@@ -316,7 +262,7 @@ void StartWeather() {
     // No CA certificate is loaded in this example. Use setCACert() for production.
     secureClient.setInsecure();
     weather.begin(secureClient);
-    weather.setTimeout(HTTP_TIMEOUT_MS);
+    weather.setTimeout(OpenMeteoAppConfig::HTTP_TIMEOUT_MS);
 
     //weather.interval = 15000;
 
@@ -342,14 +288,13 @@ void setup() {
     StartWeather();
 
     const uint32_t now = millis();
-    nextTimeSyncAt = now;
     nextCurrentFetchAt = now;
-    nextHourlyFetchAt = now + INITIAL_HOURLY_DELAY_MS;
-    nextDailyFetchAt = now + INITIAL_DAILY_DELAY_MS;
+    nextHourlyFetchAt = now + OpenMeteoAppConfig::INITIAL_HOURLY_DELAY_MS;
+    nextDailyFetchAt = now + OpenMeteoAppConfig::INITIAL_DAILY_DELAY_MS;
 }
 void loop() {
     handleWiFi();
-    updateTimeSync();
+    updateTimeSync(OpenMeteoAppConfig::NTP_SERVER, OpenMeteoAppConfig::TZ_INFO, OpenMeteoAppConfig::TIME_SYNC_INTERVAL_MS);
     updateWeatherData();
     updateDisplay();
 }

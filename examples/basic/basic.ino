@@ -23,26 +23,13 @@
 
 #include "open_meteoapi_print.h"
 
+
 /*Wi-Fi*/
 const char* WIFI_SSID = "YOUR_SSID";
 const char* WIFI_PASS = "YOUR_PASSWORD";
 constexpr uint32_t WIFI_RETRY_MS = 10000;
-
-/*Time*/
-const char* NTP_SERVER = "pool.ntp.org";
-const char* TZ_INFO = "CET-1CEST,M3.5.0,M10.5.0/3"; // Europe/Berlin
-constexpr uint32_t TIME_PRINT_MS = 1000;
-
-/*Polling intervals*/
-//values for testing!
-constexpr uint32_t CURRENT_FETCH_INTERVAL_MS = 3000;//60000 every 60 seconds
-constexpr uint32_t HOURLY_FETCH_INTERVAL_MS = 5000;//900000 every 15 minutes
-constexpr uint32_t DAILY_FETCH_INTERVAL_MS = 7000;//3600000 every 60 minutes
-
-/*Request sizes*/
-constexpr uint8_t HOURLY_PRINT_COUNT = 6;
-constexpr uint8_t DAILY_PRINT_COUNT = 3;
-constexpr uint16_t HTTP_TIMEOUT_MS = 15000;
+bool wasConnected = false;
+bool timeConfigured = false;
 
 WiFiClientSecure secureClient;
 open_meteoapi weather;
@@ -56,8 +43,7 @@ uint32_t lastTimePrint = 0;
 uint32_t lastCurrentRun = 0;
 uint32_t lastHourlyRun = 0;
 uint32_t lastDailyRun = 0;
-bool wasConnected = false;
-bool timeConfigured = false;
+
 
 const char* const DAYS_OF_THE_WEEK[7] = {
     "Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"

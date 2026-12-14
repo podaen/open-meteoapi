@@ -132,4 +132,28 @@ namespace OpenMeteoConfig {
         { "moonset", false }
     };
 }
+namespace OpenMeteoAppConfig {
+
+    // Device clock settings. Not Open-Meteo API configuration.
+    static const char* const NTP_SERVER = "pool.ntp.org";
+    static const char* const TZ_INFO = "CET-1CEST,M3.5.0,M10.5.0/3";
+    static const uint32_t TIME_SYNC_INTERVAL_MS = 86400000UL;
+
+    // Application weather polling. Not API query configuration.
+    static const uint32_t INITIAL_HOURLY_DELAY_MS = 10000;
+    static const uint32_t INITIAL_DAILY_DELAY_MS = 20000;
+    static const uint32_t CURRENT_FETCH_INTERVAL_MS = 60000;
+    static const uint32_t HOURLY_FETCH_INTERVAL_MS = 900000;
+    static const uint32_t DAILY_FETCH_INTERVAL_MS = 3600000;
+    static const uint32_t REQUEST_RETRY_INTERVAL_MS = 10000;
+
+    // Application display and storage settings. Not Open-Meteo API configuration.
+    static const uint8_t HOURLY_PRINT_COUNT = 6;
+    static const uint8_t DAILY_PRINT_COUNT = 3;
+    static const uint32_t CLOCK_SCREEN_DURATION_MS = 10000;
+    static const uint32_t WEATHER_SCREEN_DURATION_MS = 10000;
+
+    // HTTPS client behavior. Not an Open-Meteo API parameter.
+    static const uint16_t HTTP_TIMEOUT_MS = 15000;
+}
 #endif
