@@ -28,6 +28,10 @@ extern bool hasCurrentWeatherData;
 extern bool hasHourlyWeatherData;
 extern bool hasDailyWeatherData;
 
+extern bool EnabledCurrentWeatherData;
+extern bool EnabledHourlyWeatherData;
+extern bool EnabledDailyWeatherData;
+
 inline bool isDue(uint32_t nextFetchAt) {
     if (nextFetchAt == 0) {
         return true;
@@ -222,7 +226,7 @@ inline void updateWeatherData(bool current = false,bool hourly = true,bool daily
 
     if (current && isDue(nextCurrentFetchAt)) {
         hasCurrentWeatherData = false;
-
+        EnabledCurrentWeatherData = true;
         if (updateWeatherData(
             weather,
             currentData,
@@ -236,7 +240,7 @@ inline void updateWeatherData(bool current = false,bool hourly = true,bool daily
 
     if (hourly && isDue(nextHourlyFetchAt)) {
         hasHourlyWeatherData = false;
-
+        EnabledHourlyWeatherData = true;
         if (updateWeatherData(
             weather,
             hourlyData,
@@ -251,7 +255,7 @@ inline void updateWeatherData(bool current = false,bool hourly = true,bool daily
 
     if (daily && isDue(nextDailyFetchAt)) {
         hasDailyWeatherData = false;
-
+        EnabledDailyWeatherData = true;
         if (updateWeatherData(
             weather,
             dailyData,

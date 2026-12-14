@@ -49,8 +49,11 @@ bool hasDailyWeatherData = false;
 uint32_t nextCurrentSimpleplotAt = 0;
 uint32_t nextHourlySimpleplotAt = 0;
 uint32_t nextDailySimpleplotAt = 0;
-
 uint32_t PlotDelay = 10000UL;
+
+bool EnabledCurrentWeatherData;
+bool EnabledHourlyWeatherData;
+bool EnabledDailyWeatherData;
 
 const char* const DAYS_OF_THE_WEEK[7] = {
     "Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"
@@ -73,7 +76,9 @@ void printLocalTime() {
     Serial.println(timeText);
 }
 void PlotDailyWeatherAndTime() {
-
+    if (!EnabledDailyWeatherData) {
+        return;
+    }
     if (!hasDailyWeatherData ||
         !isDue(nextDailySimpleplotAt)) {
         return;
@@ -121,6 +126,9 @@ void PlotDailyWeatherAndTime() {
     // Add physical plot/display code here.
 }
 void PlotCurrentWeatherAndTime() {
+    if (!EnabledCurrentWeatherData) {
+        return;
+    }
     if (!hasCurrentWeatherData ||
         !isDue(nextCurrentSimpleplotAt)) {
         return;
@@ -166,6 +174,9 @@ void PlotCurrentWeatherAndTime() {
     // Add physical plot/display code here.
 }
 void PlotHourlyWeatherAndTime() {
+    if (!EnabledHourlyWeatherData) {
+        return;
+    }
     if (!hasHourlyWeatherData ||
         !isDue(nextHourlySimpleplotAt)) {
         return;
@@ -278,7 +289,7 @@ void loop() {
         return;
     }
 
-    updateWeatherData(true, true, true);
+    updateWeatherData(true, false, false);
     PlotCurrentWeatherAndTime();
     PlotHourlyWeatherAndTime();
     PlotDailyWeatherAndTime();
