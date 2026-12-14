@@ -73,9 +73,6 @@ bool timePrinted = false;
 static const uint32_t CLOCK_SCREEN_DURATION_MS = 10000;
 static const uint32_t WEATHER_SCREEN_DURATION_MS = 10000;
 
-constexpr uint32_t DAILY_SIMPLEPLOT_INTERVAL_MS = 60000UL;
-uint32_t nextDailySimpleplotAt = 0;
-
 // Show Clock and Weather data
 bool showClockScreen() {
     if (!isTimeSynchronized()) {
@@ -235,57 +232,6 @@ void handleWiFi() {
     }
 }
 
-// Simple plot
-void simplePlotDailyWeather() {
-
-    if (!hasDailyWeatherData ||
-        !isDue(nextDailySimpleplotAt)) {
-        return;
-    }
-
-    nextDailySimpleplotAt = millis() + 60000UL;
-
-    Serial.println();
-    Serial.println("Daily weather data:");
-
-    for (uint8_t i = 0; i < OpenMeteoAppConfig::DAILY_GET_COUNT; ++i) {
-        const OpenMeteoDailyData& day = dailyData[i];
-
-        Serial.print("Day ");
-        Serial.println(i + 1);
-
-        Serial.print("Date: ");
-        Serial.println(day.date);
-
-        Serial.print("Weather code: ");
-        Serial.println(day.weatherCode);
-
-        Serial.print("Temperature maximum: ");
-        Serial.println(day.temperatureMax);
-
-        Serial.print("Temperature minimum: ");
-        Serial.println(day.temperatureMin);
-
-        Serial.print("Rain sum: ");
-        Serial.println(day.rainSum);
-
-        Serial.print("Wind speed maximum: ");
-        Serial.println(day.windSpeedMax);
-
-        Serial.println();
-    }
-
-    // Add physical plot/display code here.
-}
-void updateDailySimplePlot() {
-    if (!isDue(nextDailySimpleplotAt)) {
-        return;
-    }
-
-    nextDailySimpleplotAt = millis() + DAILY_SIMPLEPLOT_INTERVAL_MS;
-    simplePlotDailyWeather();
-}
-
 void setup() {
     Serial.begin(115200);
     delay(100);
@@ -330,5 +276,4 @@ void loop() {
     updateWeatherData(true, true, true);//when change, comment case WeatherRequestMode:: in showWeatherScreen too
 
     updateDisplay();
-    //updateDailySimplePlot();
 }
