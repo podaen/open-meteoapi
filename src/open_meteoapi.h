@@ -19,7 +19,15 @@
 #include <JsonListener.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
-#include "open_meteoapi_config.h"
+
+#ifdef CUSTOMCONFIG
+#include "open_meteoapi_custom_config.h"
+#else
+#include <open_meteoapi_config.h>
+#endif // CUSTOMCONFIG
+#include <open_meteoapi_get.h>
+#include <open_meteoapi_print.h>
+
 
 class OpenMeteoJsonListener;
 
