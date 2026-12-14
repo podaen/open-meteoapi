@@ -28,7 +28,9 @@
     "espressif32"
   ],
   "headers": [
-    "open_meteoapi.h"
+    "open_meteoapi.h",
+    "open_meteoapi_get.h",
+    "open_meteoapi_print.h"
   ],
   "dependencies": [
     {

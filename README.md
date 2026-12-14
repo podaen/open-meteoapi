@@ -47,6 +47,15 @@ for more information visit about unit and location go to [Open-Meteo Weather For
     static const char* const CELL_SELECTION = "land";
     static const char* const MODEL = "";
 
+and to sync time
+
+    namespace OpenMeteoAppConfig {
+
+    // Device clock settings. Not Open-Meteo API configuration.
+    static const char* const NTP_SERVER = "pool.ntp.org";
+    static const char* const TZ_INFO = "CET-1CEST,M3.5.0,M10.5.0/3";
+    static const uint32_t TIME_SYNC_INTERVAL_MS = 86400000UL;
+
 Enabling the data you want to access in config.h, simply by setting to "true"
 
     static const VariableOption CURRENT_FIELDS[] = {

@@ -42,6 +42,54 @@ inline void updateTimeSync(const char* ntpServer,const char* timeZoneInfo,uint32
     nextTimeSyncAt = millis() + syncIntervalMs;
 }
 
+inline bool updateWeatherData(open_meteoapi& weather, OpenMeteoCurrentData& data, uint32_t& nextFetchAt, uint32_t fetchIntervalMs, uint32_t retryIntervalMs) {
+    if (!isDue(nextFetchAt)) {
+        return false;
+    }
+
+    const bool succeeded = GetCurrentWeather(weather, data);
+
+    scheduleNextFetch(
+        nextFetchAt,
+        fetchIntervalMs,
+        succeeded,
+        retryIntervalMs);
+
+    return succeeded;
+}
+
+inline bool updateWeatherData(open_meteoapi& weather, OpenMeteoHourlyData* data, uint8_t count, uint32_t& nextFetchAt, uint32_t fetchIntervalMs, uint32_t retryIntervalMs) {
+    if (!isDue(nextFetchAt)) {
+        return false;
+    }
+
+    const bool succeeded = GetHourlyWeather(weather, data, count);
+
+    scheduleNextFetch(
+        nextFetchAt,
+        fetchIntervalMs,
+        succeeded,
+        retryIntervalMs);
+
+    return succeeded;
+}
+
+inline bool updateWeatherData(open_meteoapi& weather, OpenMeteoDailyData* data, uint8_t count, uint32_t& nextFetchAt, uint32_t fetchIntervalMs, uint32_t retryIntervalMs) {
+    if (!isDue(nextFetchAt)) {
+        return false;
+    }
+
+    const bool succeeded = GetDailyWeather(weather, data, count);
+
+    scheduleNextFetch(
+        nextFetchAt,
+        fetchIntervalMs,
+        succeeded,
+        retryIntervalMs);
+
+    return succeeded;
+}
+
 inline bool GetCurrentWeather(open_meteoapi& weather,OpenMeteoCurrentData& data) {
 
     Serial.println("Starting current weather request...");
