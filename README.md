@@ -62,6 +62,12 @@ Enabling the data you want to access in config.h, simply by setting to "true"
         { "temperature_2m", true },
         { "apparent_temperature", false },
 
+Enter your personal wifi creditentials in sketch
+
+    /*Wi-Fi*/
+    const char* WIFI_SSID = "YOUR_SSID";//YOUR_SSID
+    const char* WIFI_PASS = "YOUR_PASSWORD";//YOUR_PASSWORD
+
 Get the data* in the sketch 
 *current, hourly and daily
 

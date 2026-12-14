@@ -92,6 +92,7 @@ bool showClockScreen() {
     Serial.println("Showing clock display");
 
     MeteoPrint::printTime(DAYS_OF_THE_WEEK);
+    //enter your code here to display
 
     displayPhase = DisplayPhase::Clock;
     displayUntil = millis() + OpenMeteoAppConfig::CLOCK_SCREEN_DURATION_MS;
@@ -105,7 +106,7 @@ bool showWeatherScreen(WeatherRequestMode mode) {
         }
 
         Serial.println("Showing daily weather display");
-        // TFTLayoutWeatherDailyIcon(dailyData);
+        // TFTLayoutWeatherDailyIcon(dailyData);    //enter your code here to display
         break;
 
     case WeatherRequestMode::Hourly:
@@ -114,7 +115,7 @@ bool showWeatherScreen(WeatherRequestMode mode) {
         }
 
         Serial.println("Showing hourly weather display");
-        // TFTLayoutWeatherHourlyIcon(hourlyData, HOURLY_PRINT_COUNT);
+        // TFTLayoutWeatherHourlyIcon(hourlyData, HOURLY_PRINT_COUNT);    //enter your code here to display
         break;
 
     default:
@@ -157,7 +158,7 @@ void updateDisplay() {
     }
 }
 
-// handles, test and configs
+// handle and test connection
 void testOpenMeteoConnection() {
     WiFiClientSecure client;
     client.setInsecure();
@@ -194,6 +195,8 @@ void handleWiFi() {
         WiFi.begin(WIFI_SSID, WIFI_PASS);
     }
 }
+
+//configs weather
 void StartWeather() {
     //weather.begin(secureClient);   // location, timezone from config
     //weather.setCACert(rootCA);
