@@ -286,21 +286,6 @@ void updateDailySimplePlot() {
     simplePlotDailyWeather();
 }
 
-//configs weather
-void StartWeather() {
-    //weather.begin(secureClient);   // location, timezone from config
-    //weather.setCACert(rootCA);
-
-    // No CA certificate is loaded in this example. Use setCACert() for production.
-    secureClient.setInsecure();
-    weather.begin(secureClient);
-    weather.setTimeout(OpenMeteoAppConfig::HTTP_TIMEOUT_MS);
-
-    //weather.interval = 15000;
-
-    Serial.println("Weather service initialized");
-}
-
 void setup() {
     Serial.begin(115200);
     delay(100);
@@ -317,7 +302,17 @@ void setup() {
 
     testOpenMeteoConnection();
 
-    StartWeather();
+    //weather.begin(secureClient);   // location, timezone from config
+    //weather.setCACert(rootCA);
+
+    // No CA certificate is loaded in this example. Use setCACert() for production.
+    secureClient.setInsecure();
+    weather.begin(secureClient);
+    weather.setTimeout(OpenMeteoAppConfig::HTTP_TIMEOUT_MS);
+
+    //weather.interval = 15000;
+
+    Serial.println("Weather service initialized");
 
     const uint32_t now = millis();
     nextCurrentFetchAt = now;
