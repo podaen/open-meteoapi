@@ -2,13 +2,15 @@
 
 This is a non-blocking library to get the weather data hourly, daily, current, time, date and day. The required data can be adapted in the open_meteoapi_config.h header file located in the /src folder. 
 
-Please use fetching as in the example to avoid overloading the server. 
+The library scheduls the data for you. You only have to make your display layout and the data will be updated.
 
-For heavily tasks you can choose from [subscription plan](https://open-meteo.com/en/pricing). 
+For heavily tasks you can choose from [subscription plan](https://open-meteo.com/en/pricing) and adapt the config. 
 
 ## How to use. 
 
-Copy open_meteoapi_config.h to YOUR PROJECT FOLDER and rename it to open_meteoapi_custom_config.h 
+In short Call updateWeatherData(true, false, false); and after PlotCurrentWeatherAndTime();
+
+To make your personal configuration Copy open_meteoapi_config.h to YOUR PROJECT FOLDER and rename it to open_meteoapi_custom_config.h 
 
 Remove those lines in your custom configuration file
 
@@ -47,7 +49,7 @@ for more information visit about unit and location go to [Open-Meteo Weather For
     static const char* const CELL_SELECTION = "land";
     static const char* const MODEL = "";
 
-and to sync time
+and to sync time adjust your location
 
     namespace OpenMeteoAppConfig {
 
@@ -68,18 +70,6 @@ Enter your personal wifi creditentials in sketch
     const char* WIFI_SSID = "YOUR_SSID";//YOUR_SSID
     const char* WIFI_PASS = "YOUR_PASSWORD";//YOUR_PASSWORD
 
-Get the data* in the sketch 
-*current, hourly and daily
-
-    const int result = weather.getCurrent(&currentData);
-    const int result = weather.getHourly(hourlyData, HOURLY_PRINT_COUNT);
-    const int result = weather.getDaily(dailyData, DAILY_PRINT_COUNT);
-
-Then the weather data looks like this. 
-
-    currentData.temperature
-    hourlyData[i].temperature
-    dailyData[i].temperatureMax
 
 ## How to install
 
