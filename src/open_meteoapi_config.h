@@ -159,6 +159,11 @@ namespace OpenMeteoAppConfig {
     "Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"
     };
 
+    static const char* const MONTHS[12] = {
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    };
+
     // Application weather polling. Not API query configuration.
     static const uint32_t INITIAL_HOURLY_DELAY_MS = 10000UL;
     static const uint32_t INITIAL_DAILY_DELAY_MS = 20000UL;

@@ -71,7 +71,7 @@ bool showClockScreen() {
     Serial.println("Showing clock display");
 
     if (!timePrinted) {
-        MeteoPrint::printTime(Serial, OpenMeteoAppConfig::DAYS_OF_THE_WEEK);
+        MeteoPrint::printTime(Serial, OpenMeteoAppConfig::DAYS_OF_THE_WEEK, OpenMeteoAppConfig::MONTHS);
         timePrinted = true;
     }
 

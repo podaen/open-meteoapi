@@ -7,21 +7,22 @@
 
 namespace MeteoPrint {
 
-    inline void printTime(Print& output, const char* const* daysOfTheWeek) {
+    inline void printTime( Print& output,const char* const* daysOfTheWeek,const char* const* months) {
         struct tm timeInfo = {};
 
         if (!getLocalTime(&timeInfo, 0)) {
             return;
         }
 
-        if (timeInfo.tm_wday < 0 || timeInfo.tm_wday >= 7) {
+        if (timeInfo.tm_wday < 0 ||
+            timeInfo.tm_wday >= 7 ||
+            timeInfo.tm_mon < 0 ||
+            timeInfo.tm_mon >= 12) {
             return;
         }
 
-        char dateText[16];
         char timeText[16];
 
-        strftime(dateText, sizeof(dateText), "%d-%m-%Y", &timeInfo);
         strftime(timeText, sizeof(timeText), "%H:%M:%S", &timeInfo);
 
         output.print("Time: ");
@@ -29,7 +30,11 @@ namespace MeteoPrint {
         output.print(" | Day: ");
         output.print(daysOfTheWeek[timeInfo.tm_wday]);
         output.print(" | Date: ");
-        output.println(dateText);
+        output.print(timeInfo.tm_mday);
+        output.print(" ");
+        output.print(months[timeInfo.tm_mon]);
+        output.print(" ");
+        output.println(timeInfo.tm_year + 1900);
     }
 
     inline void printIfEnabled(
