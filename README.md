@@ -13,11 +13,7 @@ In short Update
     timeData.updateTimeSync();
     weatherData.updateAllWeatherData(false, true, true);
     
-and print
-
-    PlotCurrentWeatherAndTime();
-    PlotHourlyWeatherAndTime();
-    PlotDailyWeatherAndTime();
+and use the example to get your data
 
 To keep updates make your personal configuration Copy open_meteoapi_config.h to YOUR PROJECT FOLDER and rename it to open_meteoapi_custom_config.h 
 
