@@ -1,6 +1,6 @@
 # Open-Meteo ESP32 library
 
-This is a non-blocking library to get the weather data hourly, daily, current, time, date and day. The required data can be adapted in the open_meteoapi_config.h header file located in the /src folder. 
+This is a non-blocking library to get the weather data hourly, daily, current, time, date and day. The required data can be adapted in the open_meteoapi_config.h header file located in the /src folder. if you want to keep updates and keep your settings, copy the header "open_meteoapi_config.h" to your project folder and rename it to "open_meteoapi_custom_config.h".
 
 The library scheduls the data for you. You only have to make your display layout and the data will be updated.
 
