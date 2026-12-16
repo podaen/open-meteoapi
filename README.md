@@ -10,7 +10,7 @@ For heavily tasks you can choose from [subscription plan](https://open-meteo.com
 
 In short Call updateWeatherData(true, false, false); and after PlotCurrentWeatherAndTime();
 
-To make your personal configuration Copy open_meteoapi_config.h to YOUR PROJECT FOLDER and rename it to open_meteoapi_custom_config.h 
+To keep updates make your personal configuration Copy open_meteoapi_config.h to YOUR PROJECT FOLDER and rename it to open_meteoapi_custom_config.h 
 
 Remove those lines in your custom configuration file
 
