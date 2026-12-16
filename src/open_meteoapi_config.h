@@ -133,19 +133,43 @@ namespace OpenMeteoConfig {
     };
 }
 namespace OpenMeteoAppConfig {
+    /*MULTI-LOCATIONS*/
+    struct AppWeatherLocation {
+        const char* name;
+        float latitude;
+        float longitude;
+        const char* timezone;
+    };
+
+    static const AppWeatherLocation LOCATIONS[] = {
+        { "London", 51.5074f, -0.1278f, "Europe/London" },
+        { "New York", 40.7128f, -74.0060f, "America/New_York" },
+        { "Tokyo", 35.6762f, 139.6503f, "Asia/Tokyo" }
+    };
+
+    static const uint8_t LOCATION_COUNT =
+        sizeof(LOCATIONS) / sizeof(LOCATIONS[0]);
 
     // Device clock settings. Not Open-Meteo API configuration.
     static const char* const NTP_SERVER = "pool.ntp.org";
     static const char* const TZ_INFO = "CET-1CEST,M3.5.0,M10.5.0/3";
     static const uint32_t TIME_SYNC_INTERVAL_MS = 86400000UL;
 
+    static const char* const DAYS_OF_THE_WEEK[7] = {
+    "Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"
+    };
+
     // Application weather polling. Not API query configuration.
-    static const uint32_t INITIAL_HOURLY_DELAY_MS = 10000;
-    static const uint32_t INITIAL_DAILY_DELAY_MS = 20000;
-    static const uint32_t CURRENT_FETCH_INTERVAL_MS = 300000;
-    static const uint32_t HOURLY_FETCH_INTERVAL_MS = 900000;
-    static const uint32_t DAILY_FETCH_INTERVAL_MS = 3600000;
-    static const uint32_t REQUEST_RETRY_INTERVAL_MS = 10000;
+    static const uint32_t INITIAL_HOURLY_DELAY_MS = 10000UL;
+    static const uint32_t INITIAL_DAILY_DELAY_MS = 20000UL;
+    static const uint32_t CURRENT_FETCH_INTERVAL_MS = 300000UL;
+    static const uint32_t HOURLY_FETCH_INTERVAL_MS = 900000UL;
+    static const uint32_t DAILY_FETCH_INTERVAL_MS = 3600000UL;
+    static const uint32_t REQUEST_RETRY_INTERVAL_MS = 10000UL;
+    static const uint32_t LOCATION_ROTATION_INTERVAL_MS = 30000UL;
+
+    // Weather task scheduling resolution.
+    static const uint32_t WEATHER_TASK_INTERVAL_MS = 1000UL;
 
     // Application display and storage settings. Not Open-Meteo API configuration.
     static const uint8_t HOURLY_GET_COUNT = 6;

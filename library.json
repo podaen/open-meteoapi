@@ -1,6 +1,6 @@
 {
   "name": "Open-Meteo API",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "ESP32 library for retrieving current, hourly, and daily weather data from the Open-Meteo API and sync time scheduled.",
   "keywords": "weather, schedule, forecast, api, current-weather, secure, time, open-meteo, esp32, arduino"
   "repository": {
