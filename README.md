@@ -8,7 +8,16 @@ For heavily tasks you can choose from [subscription plan](https://open-meteo.com
 
 ## How to use. 
 
-In short Call updateWeatherData(true, false, false); and after PlotCurrentWeatherAndTime();
+In short Update 
+    
+    timeData.updateTimeSync();
+    weatherData.updateAllWeatherData(false, true, true);
+    
+and print
+
+    PlotCurrentWeatherAndTime();
+    PlotHourlyWeatherAndTime();
+    PlotDailyWeatherAndTime();
 
 To keep updates make your personal configuration Copy open_meteoapi_config.h to YOUR PROJECT FOLDER and rename it to open_meteoapi_custom_config.h 
 
