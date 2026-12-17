@@ -9,7 +9,7 @@ For heavily tasks you can choose from [subscription plan](https://open-meteo.com
 ## How to use. 
 
 In short Call updateTimeSync or "updateWeather" to update time and weather data. It will use cache data, refresh or retry using default settings in default config settings. 
-Reliable data can be checked while running sketch ([see example](https://github.com/podaen/open-meteoapi/tree/master/examples)).
+Reliable data can be checked in sketch ([see example](https://github.com/podaen/open-meteoapi/tree/master/examples)).
 
         LocalDateTime timeData;
         open_meteoapi weather;
