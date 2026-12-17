@@ -1,52 +1,100 @@
+<<<<<<< HEAD
 # Open-Meteo ESP32 library
 
-This is a non-blocking library for retrieving current, hourly, and daily weather data, as well as time and date information. Configure the requested data in `src/open_meteoapi_config.h`. To keep custom settings when updating the library, use a project-local `open_meteoapi_custom_config.h` as described below.
+This is a non-blocking library to get the weather data hourly, daily, current, time, date and day. The required data can be adapted in the open_meteoapi_config.h header file located in the /src folder. if you want to keep updates and keep your settings, copy the header "open_meteoapi_config.h" to your project folder and rename it to "open_meteoapi_custom_config.h".
 
-The library schedules the data for you. You only have to create your display layout; the data is updated automatically.
+The library scheduls the data for you. You only have to make your display layout and the data will be updated.
 
-For heavier workloads, choose an appropriate [Open-Meteo subscription plan](https://open-meteo.com/en/pricing) and adapt the configuration.
+For heavily tasks you can choose from [subscription plan](https://open-meteo.com/en/pricing) and adapt the config. 
 
-## How to use
+## How to use. 
 
-To request current weather and synchronize the device clock, call:
+In short Call updateWeatherData(true, false, false); and after PlotCurrentWeatherAndTime();
 
-```cpp
-timeData.updateTimeSync();
-weatherData.updateAllWeatherData(true, false, false);
-```
 
-In the display examples, `PlotCurrentWeatherAndTime()` renders the returned data. This helper is part of the example sketch, not the library API.
+1.  To make your personal configuration, Copy [open_meteoapi_config.h](https://github.com/podaen/open-meteoapi/blob/master/src/open_meteoapi_config.h) to YOUR PROJECT FOLDER and rename it to open_meteoapi_custom_config.h 
 
-### Keep custom configuration when updating
+2.  Remove those lines from custom configuration file in your project folder
 
-1. Copy [`src/open_meteoapi_config.h`](https://github.com/podaen/open-meteoapi/blob/master/src/open_meteoapi_config.h) into your sketch folder and rename the copy to `open_meteoapi_custom_config.h`.
-2. In the copy, replace the opening include-detection and `OPEN_METEOAPI_CUSTOM_CONFIG_USED` wrapper with this guard and include:
+        #pragma once
+        #ifndef OPEN_METEOAPI_CONFIG_H
+        #define OPEN_METEOAPI_CONFIG_H
 
-   ```cpp
-   #pragma once
-   #ifndef OPEN_METEOAPI_CUSTOM_CONFIG_H
-   #define OPEN_METEOAPI_CUSTOM_CONFIG_H
+        #if defined(__has_include)
+        #if __has_include("open_meteoapi_custom_config.h")
+        #include "open_meteoapi_custom_config.h"
+        #define OPEN_METEOAPI_CUSTOM_CONFIG_USED
+        #endif
+        #endif
 
-   #include <stdint.h>
-   ```
+        //code
 
-3. Keep the configuration declarations from the copied file, then replace its final two `#endif` lines with:
+        #endif // OPEN_METEOAPI_CUSTOM_CONFIG_USED
+        #endif // OPEN_METEOAPI_CONFIG_H
 
-   ```cpp
-   #endif // OPEN_METEOAPI_CUSTOM_CONFIG_H
-   ```
+3.  Replace with
+        
+        #pragma once
+        #ifndef OPEN_METEOAPI_CUSTOM_CONFIG_H
+        #define OPEN_METEOAPI_CUSTOM_CONFIG_H
+        #include <stdint.h>
 
-4. Edit the values and enabled fields in the copied configuration. For example:
+        //code
 
-   ```cpp
-   namespace OpenMeteoConfig {
-       static const uint8_t HOURLY_GET_COUNT = 8;
-       static const uint8_t DAILY_GET_COUNT = 1;
-       static const uint8_t DAILY_PAST_GET_COUNT = 0;
-   }
-   ```
+        #endif // OPEN_METEOAPI_CUSTOM_CONFIG_H
 
-   Select the requested weather variables by changing each entry's `enabled` value in `CURRENT_FIELDS`, `HOURLY_FIELDS`, and `DAILY_FIELDS`. The copied header contains the complete declarations required by the library; retain them when editing it. See the [Open-Meteo API docs](https://open-meteo.com/en/docs) for supported variables, units, and options.
+4.  Uncomment this line in your sketch
+
+        //#define CUSTOMCONFIG;//To keep updates and custom configuration
+
+5.  Change your location, timezone and units in your open_meteoapi_custom_config.h. 
+for more information visit about unit and location go to [Open-Meteo Weather Forecast API docs](https://open-meteo.com/en/docs)
+
+        #pragma once
+        #ifndef OPEN_METEOAPI_CUSTOM_CONFIG_H
+        #define OPEN_METEOAPI_CUSTOM_CONFIG_H
+        #include <stdint.h>
+
+        namespace OpenMeteoConfig {
+        // Location
+        static const float LATITUDE = 50.741f;
+        static const float LONGITUDE = 4.0067f;
+        static const char* const ELEVATION = "auto";
+
+        // Time and forecast range
+        static const char* const TIMEZONE = "Europe/Berlin";
+        static const char* const TIME_FORMAT = "iso8601";
+        static const uint8_t HOURLY_GET_COUNT = 8   //Download Hourly weather (max 48)
+        static const uint8_t DAILY_GET_COUNT = 3    //Download daiy forcast
+        static const uint8_t PAST_DAYS = 0;
+
+        // Units and optional API selections
+        static const char* const TEMPERATURE_UNIT = "celsius";
+        static const char* const WIND_SPEED_UNIT = "kmh";
+        static const char* const PRECIPITATION_UNIT = "mm";
+        static const char* const CELL_SELECTION = "land";
+        static const char* const MODEL = "";
+
+ 6. To sync time, scroll down and adjust your location (see at the end of the config.h)
+
+        namespace OpenMeteoAppConfig {
+
+        // Device clock settings. Not Open-Meteo API configuration.
+        static const char* const NTP_SERVER = "pool.ntp.org";
+        static const char* const TZ_INFO = "CET-1CEST,M3.5.0,M10.5.0/3";
+        static const uint32_t TIME_SYNC_INTERVAL_MS = 86400000UL;
+
+7.  Enabling the data you want to access by setting the fields to "true", this is done in this library (not the open-meteo website)
+
+        static const VariableOption CURRENT_FIELDS[] = {
+            { "temperature_2m", +true@@ },
+            { "apparent_temperature", +false@@ },
+
+8.  Enter your personal wifi creditentials in sketch
+
+        /*Wi-Fi*/
+        const char* WIFI_SSID = "YOUR_SSID";//YOUR_SSID
+        const char* WIFI_PASS = "YOUR_PASSWORD";//YOUR_PASSWORD
 
 
 ## How to install
@@ -67,23 +115,52 @@ You do not create or sign a certificate yourself. Download the public root CA ce
 1. Open the Let's Encrypt certificate page and find **ISRG Root X1**. Use the **PEM** download for the **self-signed** certificate, not a cross-signed version.
 2. Open the downloaded PEM file in a text editor. It should contain a certificate block beginning with `-----BEGIN CERTIFICATE-----` and ending with `-----END CERTIFICATE-----`.
 3. In the folder containing your Arduino `.ino` sketch, create a file named `Cert_open-meteo.h`.
-4. Add a raw string containing the certificate to that header. Replace the placeholder below with the complete base64 body from the downloaded PEM before compiling:
+4. Put the following declaration in that header and replace the instruction line with every base64 text line from the downloaded file:
 
-   ```cpp
-   #pragma once
-   #ifndef CERT_H
-   #define CERT_H
 
-   static const char rootCA[] = R"PEM(
-   -----BEGIN CERTIFICATE-----
-   PASTE THE COMPLETE BASE64 CERTIFICATE BODY HERE
-   -----END CERTIFICATE-----
-   )PEM";
 
-   #endif
-   ```
+        #pragma once <br>
+        #ifndef CERT_H <br>
+        #define CERT_H <br>
+        
+        // EXAMPLE PLACEHOLDER ONLY - not a valid certificate (same length as the real one). <br>
+        // Replace with the real PEM from https://letsencrypt.org/ca/certificates/ <br>
+        // ISRG Root X1 is valid until 2035-06-04. <br>
+        
+        static const char rootCA[] = R"PEM( <br>
+        -----BEGIN CERTIFICATE----- <br>
+        Q7xLm2VpZk9aTn4bAq2Ws3Ed4Rf5Tg6HCv2Bn3Mq4We5Rt6YLp0Oi9Ku8Jy7Hn6B
+        wE5rYt8uIo3PsD1fy7Uj8Ik9Ol0Pp1Zxu7Io8Pa9Sd0Fg1HjGt5Vf4Cr3Dx2Sz1A
+        Gh6Jk0LzXc/VbN+mCv2Bn3Mq4We5Rt6YKl2Zx3Cv4Bn5Mm+/Q7xLm2VpZk9aTn4b
+        Aq2Ws3Ed4Rf5Tg6Hu7Io8Pa9Sd0Fg1HjLp0Oi9Ku8Jy7Hn6BwE5rYt8uIo3PsD1f
+        y7Uj8Ik9Ol0Pp1ZxKl2Zx3Cv4Bn5Mm+/Gt5Vf4Cr3Dx2Sz1AGh6Jk0LzXc/VbN+m
+        Cv2Bn3Mq4We5Rt6YLp0Oi9Ku8Jy7Hn6BQ7xLm2VpZk9aTn4bAq2Ws3Ed4Rf5Tg6H
+        u7Io8Pa9Sd0Fg1HjGt5Vf4Cr3Dx2Sz1AwE5rYt8uIo3PsD1fCv2Bn3Mq4We5Rt6Y
+        Kl2Zx3Cv4Bn5Mm+/Q7xLm2VpZk9aTn4bGh6Jk0LzXc/VbN+mLp0Oi9Ku8Jy7Hn6B
+        Lp0Oi9Ku8Jy7Hn6BwE5rYt8uIo3PsD1fAq2Ws3Ed4Rf5Tg6Hu7Io8Pa9Sd0Fg1Hj
+        Gt5Vf4Cr3Dx2Sz1AGh6Jk0LzXc/VbN+my7Uj8Ik9Ol0Pp1ZxKl2Zx3Cv4Bn5Mm+/
+        Q7xLm2VpZk9aTn4bwE5rYt8uIo3PsD1fy7Uj8Ik9Ol0Pp1ZxKl2Zx3Cv4Bn5Mm+/
+        wE5rYt8uIo3PsD1fGh6Jk0LzXc/VbN+mCv2Bn3Mq4We5Rt6YLp0Oi9Ku8Jy7Hn6B
+        Gh6Jk0LzXc/VbN+mAq2Ws3Ed4Rf5Tg6Hu7Io8Pa9Sd0Fg1HjGt5Vf4Cr3Dx2Sz1A
+        y7Uj8Ik9Ol0Pp1ZxCv2Bn3Mq4We5Rt6YQ7xLm2VpZk9aTn4bAq2Ws3Ed4Rf5Tg6H
+        Cv2Bn3Mq4We5Rt6Yu7Io8Pa9Sd0Fg1HjwE5rYt8uIo3PsD1fGh6Jk0LzXc/VbN+m
+        Kl2Zx3Cv4Bn5Mm+/Lp0Oi9Ku8Jy7Hn6By7Uj8Ik9Ol0Pp1ZxGt5Vf4Cr3Dx2Sz1A
+        Q7xLm2VpZk9aTn4bAq2Ws3Ed4Rf5Tg6Hu7Io8Pa9Sd0Fg1HjGt5Vf4Cr3Dx2Sz1A
+        Gh6Jk0LzXc/VbN+mCv2Bn3Mq4We5Rt6YKl2Zx3Cv4Bn5Mm+/Lp0Oi9Ku8Jy7Hn6B
+        wE5rYt8uIo3PsD1fy7Uj8Ik9Ol0Pp1ZxCv2Bn3Mq4We5Rt6YGt5Vf4Cr3Dx2Sz1A
+        Aq2Ws3Ed4Rf5Tg6HQ7xLm2VpZk9aTn4bGh6Jk0LzXc/VbN+mLp0Oi9Ku8Jy7Hn6B
+        Cv2Bn3Mq4We5Rt6Yy7Uj8Ik9Ol0Pp1ZxKl2Zx3Cv4Bn5Mm+/Q7xLm2VpZk9aTn4b
+        u7Io8Pa9Sd0Fg1HjLp0Oi9Ku8Jy7Hn6BAq2Ws3Ed4Rf5Tg6HwE5rYt8uIo3PsD1f
+        Kl2Zx3Cv4Bn5Mm+/Gt5Vf4Cr3Dx2Sz1AGh6Jk0LzXc/VbN+mAq2Ws3Ed4Rf5Tg6H
+        Lp0Oi9Ku8Jy7Hn6BQ7xLm2VpZk9aTn4by7Uj8Ik9Ol0Pp1ZxKl2Zx3Cv4Bn5Mm+=a <br>
+        -----END CERTIFICATE----- <br>
+        )PEM";
+        
+        #endif
 
-The placeholder is not a valid certificate. Do not compile or deploy with it; use the complete official PEM body.
+
+
+!!! Don't use this certificate in production. It is only an example placeholder with the same length as the real certificate. !!!
 
 5. Keep the PEM boundary lines exactly as shown: five hyphens on each side of BEGIN and END, with no added spaces or punctuation. Copy the entire body without adding quotes or `\n` to the ends of lines. Do not paste OpenSSL diagnostic text such as certificate-chain headings, fingerprints, or verification messages.
 6. Include the header in the sketch with `#include "Cert_open-meteo.h"`. After Wi-Fi connects and the ESP32 clock has synchronized, configure the client:
@@ -100,7 +177,7 @@ Forecast requests are configured in `src/open_meteoapi_config.h`. Edit the `Open
 Open the [Open-Meteo Weather Forecast API docs](https://open-meteo.com/en/docs) to review the available locations, timezones, units, and weather variables.
 
 1. **Set the location.** Update `LATITUDE` and `LONGITUDE` with decimal coordinates. The default example uses latitude `50.741` and longitude `4.0067`. For locations west of Greenwich, longitude is negative. `ELEVATION` can remain `"auto"` unless a specific elevation is required.
-2. **Set the timezone and forecast range.** Update `TIMEZONE`, `TIME_FORMAT`, `HOURLY_GET_COUNT`, `DAILY_GET_COUNT`, and `DAILY_PAST_GET_COUNT` as needed. `HOURLY_GET_COUNT` is limited to 48 by the library. The timezone controls local timestamps and day boundaries in the response.
+2. **Set the timezone and forecast range.** Update `TIMEZONE`, `TIME_FORMAT`, `FORECAST_DAYS`, `PAST_DAYS`, and `HOURLY_COUNT` as needed. `HOURLY_COUNT` is limited to 48 by the library. The timezone controls local timestamps and day boundaries in the response.
 3. **Set the units and API options.** Update `TEMPERATURE_UNIT`, `WIND_SPEED_UNIT`, and `PRECIPITATION_UNIT` to supported Open-Meteo values. `CELL_SELECTION` and `MODEL` provide additional API request options; leave `MODEL` empty to use the API default.
 4. **Select the weather variables.** Set the `enabled` value for entries in `CURRENT_FIELDS`, `HOURLY_FIELDS`, and `DAILY_FIELDS`. The `name` value must match the corresponding variable name in the Open-Meteo API. The selected fields determine both the request and the values populated in the data structures.
 5. **Compare the configuration with the API docs.** Use the Open-Meteo docs to verify variable names, supported units, and available options. The generated request uses the values from `open_meteoapi_config.h`; changing selections in the browser does not change the library configuration.
@@ -196,5 +273,3 @@ The API docs list the available hourly and daily variables. To find meanings for
     Showing current weather display
 
     Showing daily weather display
-
-    ...
