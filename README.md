@@ -2,6 +2,8 @@
 
 This is a non-blocking library for retrieving current, hourly, and daily weather data, as well as time and date information. Configure the requested data in `src/open_meteoapi_config.h`. To keep custom settings when updating the library, use a project-local `open_meteoapi_custom_config.h` as described below.
 
+Leave `CUSTOMCONFIG` undefined for the default setup. `open_meteoapi_config.h` automatically includes a project-local `open_meteoapi_custom_config.h` when present; define `CUSTOMCONFIG` only when you want `open_meteoapi.h` to include that file directly.
+
 The library schedules the data for you. You only have to create your display layout; the data is updated automatically.
 
 For heavier workloads, choose an appropriate [Open-Meteo subscription plan](https://open-meteo.com/en/pricing) and adapt the configuration.

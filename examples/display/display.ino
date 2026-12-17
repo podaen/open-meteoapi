@@ -11,7 +11,7 @@
 #include <JsonListener.h>
 #include <JsonStreamingParser.h>
 
-#define CUSTOMCONFIG
+//#define CUSTOMCONFIG // Optional direct inclusion of open_meteoapi_custom_config.h
 #include <open_meteoapi.h>
 #include <open_meteoapi_get.h>
 #include <open_meteoapi_print.h>
