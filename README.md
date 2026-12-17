@@ -26,7 +26,7 @@ In short Call updateWeatherData(true, false, false); and after PlotCurrentWeathe
         #endif
         #endif
 
-        //code
+        //Don't remove the code !
 
         #endif // OPEN_METEOAPI_CUSTOM_CONFIG_USED
         #endif // OPEN_METEOAPI_CONFIG_H
@@ -37,8 +37,8 @@ In short Call updateWeatherData(true, false, false); and after PlotCurrentWeathe
         #ifndef OPEN_METEOAPI_CUSTOM_CONFIG_H
         #define OPEN_METEOAPI_CUSTOM_CONFIG_H
         #include <stdint.h>
-
-        //code
+        
+        //Don't remove the code !
 
         #endif // OPEN_METEOAPI_CUSTOM_CONFIG_H
 
