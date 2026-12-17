@@ -8,8 +8,14 @@ For heavily tasks you can choose from [subscription plan](https://open-meteo.com
 
 ## How to use. 
 
-In short Call updateWeatherData(true, false, false); and after PlotCurrentWeatherAndTime();
+In short Update 
+    
+    timeData.updateTimeSync();
+    weatherData.updateAllWeatherData(false, true, true);
+    
+and use the example to get your data
 
+To keep updates make your personal configuration Copy open_meteoapi_config.h to YOUR PROJECT FOLDER and rename it to open_meteoapi_custom_config.h 
 
 1.  To make your personal configuration, Copy [open_meteoapi_config.h](https://github.com/podaen/open-meteoapi/blob/master/src/open_meteoapi_config.h) to YOUR PROJECT FOLDER and rename it to open_meteoapi_custom_config.h 
 
@@ -39,7 +45,8 @@ In short Call updateWeatherData(true, false, false); and after PlotCurrentWeathe
         #include <stdint.h>
 
         //code
-        #endif // OPEN_METEOAPI_CUSTOM_CONFIG_H
+
+        #endif // OPEN_METEOAPI_CUSTOM_CONFIG_H
 
 4.  Uncomment this line in your sketch
 
