@@ -10,13 +10,11 @@
 #include <time.h>
 #include <JsonListener.h>
 #include <JsonStreamingParser.h>
+
+#define CUSTOMCONFIG//To keep updates and custom configuration
 #include <open_meteoapi.h>
 #include <open_meteoapi_get.h>
 #include <open_meteoapi_print.h>
-//#include "Cert_open-meteo.h"
-
-//#define CUSTOMCONFIG;//To keep updates and custom configuration
-
 #ifdef CUSTOMCONFIG
 #include "open_meteoapi_custom_config.h"
 #else
@@ -41,10 +39,11 @@ OpenMeteoGet weatherData(weather);
 uint32_t nextCurrentplotAt = 0;
 uint32_t nextHourlyplotAt = 0;
 uint32_t nextDailyplotAt = 0;
-uint32_t PlotDelay = 10000UL;
+uint32_t PlotDelay = OpenMeteoAppConfig::LOCATION_ROTATION_INTERVAL_MS;  //If it only need to plot once than should be the same
 
 uint8_t activeLocationIndex = 0;
 uint32_t nextLocationRotationAt = 0;
+uint8_t lastPlottedCurrentLocationIndex = 0xFF;
 
 void printLocalTime() {
     LocalDateTimeData dateTime;
@@ -136,7 +135,7 @@ void PlotHourlyWeatherAndTime() {
     Serial.print("Location: ");
     Serial.println(location.name);
 
-    for (uint8_t i = 0; i < OpenMeteoAppConfig::HOURLY_GET_COUNT; ++i) {
+    for (uint8_t i = 0; i < OpenMeteoAppConfig::HOURLY_DISPLAY_COUNT; ++i) {
         const OpenMeteoHourlyData* hourly = weatherData.hourlyData();
 
         Serial.print("Hour ");
@@ -196,7 +195,7 @@ void PlotDailyWeatherAndTime() {
     Serial.print("Location: ");
     Serial.println(location.name);
 
-    for (uint8_t i = 0; i < OpenMeteoAppConfig::DAILY_GET_COUNT; ++i) {
+    for (uint8_t i = 0; i < OpenMeteoAppConfig::DAILY_DISPLAY_COUNT; ++i) {
         const OpenMeteoDailyData* daily = weatherData.dailyData();
 
         Serial.print("Day ");
@@ -240,9 +239,9 @@ void selectLocation(uint8_t index) {
     }
 
     activeLocationIndex = index;
+    lastPlottedCurrentLocationIndex = 0xFF;
 
-    const auto& location =
-        OpenMeteoAppConfig::LOCATIONS[activeLocationIndex];
+    const auto& location = OpenMeteoAppConfig::LOCATIONS[activeLocationIndex];
 
     weather.begin(
         secureClient,
@@ -250,10 +249,11 @@ void selectLocation(uint8_t index) {
         location.longitude,
         location.timezone);
 
-    weatherData.setNextFetchTimes(0, 0, 0);
+    weatherData.setNextCurrentFetchAt(0);//it needs to download the weather data evry location change
+    weatherData.setNextDailyFetchAt(0);
+    weatherData.setNextHourlyFetchAt(0);
 
-    nextLocationRotationAt =
-        millis() + OpenMeteoAppConfig::LOCATION_ROTATION_INTERVAL_MS;
+    nextLocationRotationAt = millis() + OpenMeteoAppConfig::LOCATION_ROTATION_INTERVAL_MS;
 
     Serial.println();
     Serial.print("Active location: ");
@@ -307,6 +307,8 @@ void setup() {
         delay(500);
         Serial.print(".");
     }
+    Serial.println();
+    Serial.println("WiFi connected");
 
     //weather.begin(secureClient,OpenMeteoAppConfig::LOCATIONS[ACTIVE_LOCATION].latitude,OpenMeteoAppConfig::LOCATIONS[ACTIVE_LOCATION].longitude,OpenMeteoAppConfig::LOCATIONS[ACTIVE_LOCATION].timezone);
     //weather.setCACert(rootCA);

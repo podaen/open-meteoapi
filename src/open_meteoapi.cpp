@@ -4,18 +4,11 @@
  Author:	Daen
  Documentation: https://open-meteo.com/en/docs
 */
-
 #include "open_meteoapi.h"
-#ifdef CUSTOMCONFIG
-#include "open_meteoapi_custom_config.h"
-#else
-#include <open_meteoapi_config.h>
-#endif // CUSTOMCONFIG
 #include <open_meteoapi_get.h>
 #include <open_meteoapi_print.h>
 #include <JsonListener.h>
 #include <JsonStreamingParser.h>
-
 
 namespace {
 
@@ -231,7 +224,7 @@ open_meteoapi::open_meteoapi()
     _caCert(nullptr),
     _latitude(OpenMeteoConfig::LATITUDE),
     _longitude(OpenMeteoConfig::LONGITUDE),
-    _forecastDays(OpenMeteoConfig::FORECAST_DAYS),
+    _forecastDays(OpenMeteoConfig::DAILY_GET_COUNT),
     _timeout(30000),
     _lastRequest(0),
     _lastError(0) {
@@ -356,9 +349,9 @@ String open_meteoapi::makeUrl(const char* section, const char* variables, uint8_
         url += encode(OpenMeteoConfig::MODEL);
     }
 
-    if (OpenMeteoConfig::PAST_DAYS > 0) {
+    if (OpenMeteoConfig::DAILY_PAST_GET_COUNT > 0) {
         url += "&past_days=";
-        url += String(OpenMeteoConfig::PAST_DAYS);
+        url += String(OpenMeteoConfig::DAILY_PAST_GET_COUNT);
     }
 
     if (strcmp(section, "hourly") == 0) {

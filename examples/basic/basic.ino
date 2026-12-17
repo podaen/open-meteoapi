@@ -10,12 +10,11 @@
 #include <time.h>
 #include <JsonListener.h>
 #include <JsonStreamingParser.h>
+
+#define CUSTOMCONFIG//To keep updates and custom configuration
 #include <open_meteoapi.h>
 #include <open_meteoapi_get.h>
 #include <open_meteoapi_print.h>
-
-//#define CUSTOMCONFIG;//To keep updates and custom configuration
-
 #ifdef CUSTOMCONFIG
 #include "open_meteoapi_custom_config.h"
 #else
@@ -121,7 +120,7 @@ void PlotDailyWeatherAndTime() {
     Serial.println();
     Serial.println("Plot Daily weather data:");
 
-    for (uint8_t i = 0; i < OpenMeteoAppConfig::DAILY_GET_COUNT; ++i) {
+    for (uint8_t i = 0; i < OpenMeteoAppConfig::DAILY_DISPLAY_COUNT; ++i) {//OpenMeteoConfig::DAILY_GET_COUNT
         const OpenMeteoDailyData* daily = weatherData.dailyData();
 
         Serial.print("Day ");
@@ -169,7 +168,7 @@ void PlotHourlyWeatherAndTime() {
     Serial.println();
     Serial.println("Plot Hourly weather data:");
 
-    for (uint8_t i = 0; i < OpenMeteoAppConfig::HOURLY_GET_COUNT; ++i) {
+    for (uint8_t i = 0; i < OpenMeteoAppConfig::HOURLY_DISPLAY_COUNT; ++i) {//OpenMeteoConfig::HOURLY_GET_COUNT
         const OpenMeteoHourlyData* hourly = weatherData.hourlyData();
 
         Serial.print("Hour ");
@@ -247,6 +246,8 @@ void setup() {
         delay(500);
         Serial.print(".");
     }
+    Serial.println();
+    Serial.println("WiFi connected");
 
     //weather.begin(secureClient);   // location, timezone from config
     //weather.setCACert(rootCA);

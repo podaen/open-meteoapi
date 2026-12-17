@@ -1,11 +1,17 @@
 #pragma once
-//#ifndef CONFIG_H
-//#define CONFIG_H
-#include <stdint.h>
+#ifndef OPEN_METEOAPI_CONFIG_H
+#define OPEN_METEOAPI_CONFIG_H
 
-#ifdef CUSTOMCONFIG
+#if defined(__has_include)
+#if __has_include("open_meteoapi_custom_config.h")
 #include "open_meteoapi_custom_config.h"
-#else
+#define OPEN_METEOAPI_CUSTOM_CONFIG_USED
+#endif
+#endif
+
+#ifndef OPEN_METEOAPI_CUSTOM_CONFIG_USED
+
+#include <stdint.h>
 
 namespace OpenMeteoConfig {
     // Location
@@ -16,9 +22,9 @@ namespace OpenMeteoConfig {
     // Time and forecast range
     static const char* const TIMEZONE = "Europe/Berlin";
     static const char* const TIME_FORMAT = "iso8601";
-    static const uint8_t FORECAST_DAYS = 7;
-    static const uint8_t PAST_DAYS = 0;
-    static const uint8_t HOURLY_COUNT = 12;   // max 48
+    static const uint8_t HOURLY_GET_COUNT = 8;   //Download Hourly weather (max 48)
+    static const uint8_t DAILY_GET_COUNT = 1; // download daiy forcast
+    static const uint8_t DAILY_PAST_GET_COUNT = 0; //past days
 
     // Units and optional API selections
     static const char* const TEMPERATURE_UNIT = "celsius";
@@ -173,14 +179,18 @@ namespace OpenMeteoAppConfig {
     static const uint32_t REQUEST_RETRY_INTERVAL_MS = 10000UL;
     static const uint32_t LOCATION_ROTATION_INTERVAL_MS = 30000UL;
 
+    //API query configuration
+    //static const uint32_t WEATHER_REQUEST_INTERVAL = 15UL * 60UL * 1000UL;//part of main open_meteoapi.h (not Application weather polling )
+
     // Weather task scheduling resolution.
     static const uint32_t WEATHER_TASK_INTERVAL_MS = 1000UL;
 
-    // Application display and storage settings. Not Open-Meteo API configuration.
-    static const uint8_t HOURLY_GET_COUNT = 6;
-    static const uint8_t DAILY_GET_COUNT = 3;
+    ////// Application display and storage settings. Not Open-Meteo API configuration.
+    static const uint8_t HOURLY_DISPLAY_COUNT = 5; //Display hourly   (not the same as download data OpenMeteoConfig::HOURLY_GET_COUNT)
+    static const uint8_t DAILY_DISPLAY_COUNT = 1; //Display daily    (not the same as download data OpenMeteoConfig::DAILY_GET_COUNT)
 
-    // HTTPS client behavior. Not an Open-Meteo API parameter.
+    // HTTPS client behavior and API query configuration.
     static const uint16_t HTTP_TIMEOUT_MS = 15000;
 }
-#endif
+#endif // OPEN_METEOAPI_CUSTOM_CONFIG_USED
+#endif // OPEN_METEOAPI_CONFIG_H

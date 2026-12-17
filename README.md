@@ -10,65 +10,89 @@ For heavily tasks you can choose from [subscription plan](https://open-meteo.com
 
 In short Call updateWeatherData(true, false, false); and after PlotCurrentWeatherAndTime();
 
-To make your personal configuration Copy open_meteoapi_config.h to YOUR PROJECT FOLDER and rename it to open_meteoapi_custom_config.h 
 
-Remove those lines in your custom configuration file
+1.  To make your personal configuration, Copy [open_meteoapi_config.h](https://github.com/podaen/open-meteoapi/blob/master/src/open_meteoapi_config.h) to YOUR PROJECT FOLDER and rename it to open_meteoapi_custom_config.h 
 
-    #ifdef CUSTOMCONFIG
-    #include "open_meteoapi_custom_config.h"
-    #else
+2.  Remove those lines from custom configuration file in your project folder
 
-    #endif
+        #pragma once
+        #ifndef OPEN_METEOAPI_CONFIG_H
+        #define OPEN_METEOAPI_CONFIG_H
 
-Uncomment this line in your sketch
+        #if defined(__has_include)
+        #if __has_include("open_meteoapi_custom_config.h")
+        #include "open_meteoapi_custom_config.h"
+        #define OPEN_METEOAPI_CUSTOM_CONFIG_USED
+        #endif
+        #endif
 
-    //#define CUSTOMCONFIG;//To keep updates and custom configuration
+        //code
 
-Change your location, timezone and units in your open_meteoapi_custom_config.h. 
+        #endif // OPEN_METEOAPI_CUSTOM_CONFIG_USED
+        #endif // OPEN_METEOAPI_CONFIG_H
+
+3.  Replace with
+        
+        #pragma once
+        #ifndef OPEN_METEOAPI_CUSTOM_CONFIG_H
+        #define OPEN_METEOAPI_CUSTOM_CONFIG_H
+        #include <stdint.h>
+
+        //code
+        #endif // OPEN_METEOAPI_CUSTOM_CONFIG_H
+
+4.  Uncomment this line in your sketch
+
+        //#define CUSTOMCONFIG;//To keep updates and custom configuration
+
+5.  Change your location, timezone and units in your open_meteoapi_custom_config.h. 
 for more information visit about unit and location go to [Open-Meteo Weather Forecast API docs](https://open-meteo.com/en/docs)
 
-    #pragma once
+        #pragma once
+        #ifndef OPEN_METEOAPI_CUSTOM_CONFIG_H
+        #define OPEN_METEOAPI_CUSTOM_CONFIG_H
+        #include <stdint.h>
 
-    namespace OpenMeteoConfig {
-    // Location
-    static const float LATITUDE = 50.741f;
-    static const float LONGITUDE = 4.0067f;
-    static const char* const ELEVATION = "auto";
+        namespace OpenMeteoConfig {
+        // Location
+        static const float LATITUDE = 50.741f;
+        static const float LONGITUDE = 4.0067f;
+        static const char* const ELEVATION = "auto";
 
-    // Time and forecast range
-    static const char* const TIMEZONE = "Europe/Berlin";
-    static const char* const TIME_FORMAT = "iso8601";
-    static const uint8_t FORECAST_DAYS = 7;
-    static const uint8_t PAST_DAYS = 0;
-    static const uint8_t HOURLY_COUNT = 12;   // max 48
+        // Time and forecast range
+        static const char* const TIMEZONE = "Europe/Berlin";
+        static const char* const TIME_FORMAT = "iso8601";
+        static const uint8_t HOURLY_GET_COUNT = 8   //Download Hourly weather (max 48)
+        static const uint8_t DAILY_GET_COUNT = 3    //Download daiy forcast
+        static const uint8_t PAST_DAYS = 0;
 
-    // Units and optional API selections
-    static const char* const TEMPERATURE_UNIT = "celsius";
-    static const char* const WIND_SPEED_UNIT = "kmh";
-    static const char* const PRECIPITATION_UNIT = "mm";
-    static const char* const CELL_SELECTION = "land";
-    static const char* const MODEL = "";
+        // Units and optional API selections
+        static const char* const TEMPERATURE_UNIT = "celsius";
+        static const char* const WIND_SPEED_UNIT = "kmh";
+        static const char* const PRECIPITATION_UNIT = "mm";
+        static const char* const CELL_SELECTION = "land";
+        static const char* const MODEL = "";
 
-and to sync time adjust your location
+ 6. To sync time, scroll down and adjust your location (see at the end of the config.h)
 
-    namespace OpenMeteoAppConfig {
+        namespace OpenMeteoAppConfig {
 
-    // Device clock settings. Not Open-Meteo API configuration.
-    static const char* const NTP_SERVER = "pool.ntp.org";
-    static const char* const TZ_INFO = "CET-1CEST,M3.5.0,M10.5.0/3";
-    static const uint32_t TIME_SYNC_INTERVAL_MS = 86400000UL;
+        // Device clock settings. Not Open-Meteo API configuration.
+        static const char* const NTP_SERVER = "pool.ntp.org";
+        static const char* const TZ_INFO = "CET-1CEST,M3.5.0,M10.5.0/3";
+        static const uint32_t TIME_SYNC_INTERVAL_MS = 86400000UL;
 
-Enabling the data you want to access in config.h, simply by setting to "true"
+7.  Enabling the data you want to access by setting the fields to "true", this is done in this library (not the open-meteo website)
 
-    static const VariableOption CURRENT_FIELDS[] = {
-        { "temperature_2m", true },
-        { "apparent_temperature", false },
+        static const VariableOption CURRENT_FIELDS[] = {
+            { "temperature_2m", +true@@ },
+            { "apparent_temperature", +false@@ },
 
-Enter your personal wifi creditentials in sketch
+8.  Enter your personal wifi creditentials in sketch
 
-    /*Wi-Fi*/
-    const char* WIFI_SSID = "YOUR_SSID";//YOUR_SSID
-    const char* WIFI_PASS = "YOUR_PASSWORD";//YOUR_PASSWORD
+        /*Wi-Fi*/
+        const char* WIFI_SSID = "YOUR_SSID";//YOUR_SSID
+        const char* WIFI_PASS = "YOUR_PASSWORD";//YOUR_PASSWORD
 
 
 ## How to install

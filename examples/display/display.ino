@@ -1,220 +1,236 @@
 /*
- Name:		display.ino
+ Name:		basic.ino
  Created:	10/20/2026 7:39:39 AM
- Description: Scheduling get data and Display change between Current, hourly, Daily and clock.
+ Description: Non-blocking Open-Meteo example. Serial output only.
  Author:	Davy P.
 */
 
-#include <freertos/FreeRTOS.h>
-#include <freertos/semphr.h>
-#include <freertos/task.h>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <time.h>
-#include <esp_sntp.h>
 #include <JsonListener.h>
 #include <JsonStreamingParser.h>
+
+#define CUSTOMCONFIG
 #include <open_meteoapi.h>
 #include <open_meteoapi_get.h>
 #include <open_meteoapi_print.h>
-
-//#define CUSTOMCONFIG;//To keep updates and custom configuration
-
 #ifdef CUSTOMCONFIG
 #include "open_meteoapi_custom_config.h"
 #else
 #include <open_meteoapi_config.h>
 #endif // CUSTOMCONFIG
+//#include <open_meteoapi_config.h>
 
 /*Wi-Fi*/
 const char* WIFI_SSID = "YOUR_SSID";//YOUR_SSID
 const char* WIFI_PASS = "YOUR_PASSWORD";//YOUR_PASSWORD
 constexpr uint32_t WIFI_RETRY_MS = 10000;
-uint32_t lastWifiAttempt = 0;
 bool wasConnected = false;
+bool timeConfigured = false;
+uint32_t lastWifiAttempt = 0;
 
 WiFiClientSecure secureClient;
 
+LocalDateTime timeData;
 open_meteoapi weather;
-OpenMeteoGet weatherGet(weather);
-LocalDateTime localDateTime;
+OpenMeteoGet weatherData(weather);
 
-/*Display change varialbes*/
-enum class WeatherRequestMode {
-    Daily,
-    Hourly,
-    Current
-};
+uint32_t nextCurrentplotAt = 0;
+uint32_t nextHourlyplotAt = 0;
+uint32_t nextDailyplotAt = 0;
+uint32_t PlotDelay = 10000UL;
 
-enum class DisplayPhase {
-    Clock,
-    Weather
-};
-// Weather contains Daily and Hourly
-// so displays Clock -> Current -> Daily -> Hourly -> Clock -> ...
+void printLocalTime() {
+    LocalDateTimeData dateTime;
 
-WeatherRequestMode displayedWeatherMode = WeatherRequestMode::Daily;
-DisplayPhase displayPhase = DisplayPhase::Clock;
-uint32_t displayUntil = 0;
+    if (!timeData.getLocalDateTime(dateTime, 1000)) {
+        Serial.println("Current time is not available");
+        return;
+    }
 
-bool timePrinted = false;
-static const uint32_t CLOCK_SCREEN_DURATION_MS = 10000;
-static const uint32_t WEATHER_SCREEN_DURATION_MS = 10000;
+    Serial.print("Current local time: ");
+    Serial.print(OpenMeteoAppConfig::DAYS_OF_THE_WEEK[dateTime.weekday]);
+    Serial.print(", ");
+    Serial.print(dateTime.date);
+    Serial.print(" ");
+    Serial.print(dateTime.hour);
+    Serial.print(":");
+    Serial.print(dateTime.minute);
+    Serial.print(":");
+    Serial.println(dateTime.second);
+}
 
-// Show Clock and Weather data
-bool showClockScreen() {
-    if (!localDateTime.isTimeSynchronized()) {
-        return false;
+void PlotCurrentWeatherAndTime() {
+
+    if (!weatherData.hasCurrentWeatherData() ||
+        !weatherData.isDue(nextCurrentplotAt)) {
+        return;
+    }
+
+    nextCurrentplotAt = millis() + PlotDelay;
+
+    const OpenMeteoCurrentData& current = weatherData.currentData();
+
+    Serial.println();
+    Serial.println("Plot Current weather data:");
+
+    Serial.print("Time: ");
+    Serial.println(current.time);
+
+    Serial.print("Temperature: ");
+    Serial.println(current.temperature);
+
+    Serial.print("Relative humidity: ");
+    Serial.println(current.relativeHumidity);
+
+    Serial.print("Apparent temperature: ");
+    Serial.println(current.apparentTemperature);
+
+    Serial.print("Weather code: ");
+    Serial.println(current.weatherCode);
+
+    Serial.print("Rain: ");
+    Serial.println(current.rain);
+
+    Serial.print("Snowfall: ");
+    Serial.println(current.snowfall);
+
+    Serial.print("Wind speed: ");
+    Serial.println(current.windSpeed);
+
+    Serial.print("Wind direction: ");
+    Serial.println(current.windDirection);
+
+    Serial.print("Wind gusts: ");
+    Serial.println(current.windGusts);
+
+    printLocalTime();
+
+    // Add physical plot/display code here.
+}
+void PlotDailyWeatherAndTime() {
+
+    if (!weatherData.hasDailyWeatherData() ||
+        !weatherData.isDue(nextDailyplotAt)) {
+        return;
+    }
+
+    nextDailyplotAt = millis() + PlotDelay;
+
+    const OpenMeteoDailyData* daily = weatherData.dailyData();
+
+    if (daily == nullptr) {
+        Serial.println("Error: daily weather data is unavailable");
+        return;
     }
 
     Serial.println();
-    Serial.println("Showing clock display");
+    Serial.println("Plot Daily weather data:");
 
-    if (!timePrinted) {
-        MeteoPrint::printTime(Serial, OpenMeteoAppConfig::DAYS_OF_THE_WEEK, OpenMeteoAppConfig::MONTHS);
-        timePrinted = true;
+    for (uint8_t i = 0; i < OpenMeteoAppConfig::DAILY_DISPLAY_COUNT; ++i) {//OpenMeteoConfig::DAILY_GET_COUNT
+
+        Serial.print("Day ");
+        Serial.println(i + 1);
+
+        Serial.print("Date: ");
+        Serial.println(daily[i].date);
+
+        Serial.print("Sunrise: ");
+        Serial.println(daily[i].sunrise);
+
+        Serial.print("Sunset: ");
+        Serial.println(daily[i].sunset);
+
+        Serial.print("Weather code: ");
+        Serial.println(daily[i].weatherCode);
+
+        Serial.print("Temperature maximum: ");
+        Serial.println(daily[i].temperatureMax);
+
+        Serial.print("Temperature minimum: ");
+        Serial.println(daily[i].temperatureMin);
+
+        Serial.print("Rain sum: ");
+        Serial.println(daily[i].rainSum);
+
+        Serial.print("Wind speed maximum: ");
+        Serial.println(daily[i].windSpeedMax);
+
+        Serial.println();
     }
+    printLocalTime();
 
-    // Replace with physical clock-display code here.
-
-    displayPhase = DisplayPhase::Clock;
-    displayUntil = millis() + CLOCK_SCREEN_DURATION_MS;
-    return true;
+    // Add physical plot/display code here.
 }
-bool showWeatherScreen(WeatherRequestMode mode) {
-    switch (mode) {
-    case WeatherRequestMode::Current: {
-        if (!weatherGet.hasCurrentWeatherData()) {
-            return false;
-        }
-        const OpenMeteoCurrentData current = weatherGet.currentData();
-        Serial.println();
-        Serial.println("Showing current weather display");// Replace with physical weather display code here.
-        MeteoPrint::printCurrent(Serial, current);
-        break;
-    }
+void PlotHourlyWeatherAndTime() {
 
-    case WeatherRequestMode::Daily: {
-        if (!weatherGet.hasDailyWeatherData()) {
-            return false;
-        }
-        const OpenMeteoDailyData* daily = weatherGet.dailyData();
-        Serial.println();
-        Serial.println("Showing daily weather display");// Replace with physical weather display code here.
-        MeteoPrint::printDaily(
-            Serial,
-            daily,
-            OpenMeteoAppConfig::DAILY_GET_COUNT);
-        break;
-    }
-
-    case WeatherRequestMode::Hourly: {
-        if (!weatherGet.hasHourlyWeatherData()) {
-            return false;
-        }
-        const OpenMeteoHourlyData* hourly = weatherGet.hourlyData();
-        Serial.println();
-        Serial.println("Showing hourly weather display");// Replace with physical weather display code here.
-        MeteoPrint::printHourly(
-            Serial,
-            hourly,
-            OpenMeteoAppConfig::HOURLY_GET_COUNT);
-        break;
-    }
-
-    default:
-        Serial.println("Invalid weather screen mode");
-        return false;
-    }
-
-    displayedWeatherMode = mode;
-    displayPhase = DisplayPhase::Weather;
-    displayUntil = millis() + WEATHER_SCREEN_DURATION_MS;
-    return true;
-}
-
-// Switch between displays
-void updateDisplay() {
-    if (static_cast<int32_t>(millis() - displayUntil) < 0) {
+    if (!weatherData.hasHourlyWeatherData() ||
+        !weatherData.isDue(nextHourlyplotAt)) {
         return;
     }
 
-    switch (displayPhase) {
-    case DisplayPhase::Clock:
-        if (showWeatherScreen(WeatherRequestMode::Current)) {
-            break;
-        }
+    nextHourlyplotAt = millis() + PlotDelay;
 
-        if (showWeatherScreen(WeatherRequestMode::Daily)) {
-            break;
-        }
+    const OpenMeteoHourlyData* hourly = weatherData.hourlyData();
 
-        if (showWeatherScreen(WeatherRequestMode::Hourly)) {
-            break;
-        }
-
-        showClockScreen();
-        break;
-
-    case DisplayPhase::Weather:
-        switch (displayedWeatherMode) {
-        case WeatherRequestMode::Current:
-            if (showWeatherScreen(WeatherRequestMode::Daily)) {
-                break;
-            }
-
-            if (showWeatherScreen(WeatherRequestMode::Hourly)) {
-                break;
-            }
-
-            showClockScreen();
-            break;
-
-        case WeatherRequestMode::Daily:
-            if (showWeatherScreen(WeatherRequestMode::Hourly)) {
-                break;
-            }
-
-            showClockScreen();
-            break;
-
-        case WeatherRequestMode::Hourly:
-            showClockScreen();
-            break;
-
-        default:
-            showClockScreen();
-            break;
-        }
-        break;
-
-    default:
-        showClockScreen();
-        break;
-    }
-}
-
-// handle and test connection
-void testOpenMeteoConnection() {
-    WiFiClientSecure client;
-    client.setInsecure();
-
-    Serial.println("Testing api.open-meteo.com...");
-
-    if (!client.connect("api.open-meteo.com", 443)) {
-        Serial.println("HTTPS connection failed");
+    if (hourly == nullptr) {
+        Serial.println("Error: hourly weather data is unavailable");
         return;
     }
 
-    Serial.println("HTTPS connection succeeded");
-    client.stop();
+    Serial.println();
+    Serial.println("Plot Hourly weather data:");
+
+    for (uint8_t i = 0; i < OpenMeteoAppConfig::HOURLY_DISPLAY_COUNT; ++i) {//OpenMeteoConfig::HOURLY_GET_COUNT
+
+
+        Serial.print("Hour ");
+        Serial.println(i + 1);
+
+        Serial.print("Time: ");
+        Serial.println(hourly[i].time);
+
+        Serial.print("Temperature: ");
+        Serial.println(hourly[i].temperature);
+
+        Serial.print("Relative humidity: ");
+        Serial.println(hourly[i].relativeHumidity);
+
+        Serial.print("Weather code: ");
+        Serial.println(hourly[i].weatherCode);
+
+        Serial.print("Rain: ");
+        Serial.println(hourly[i].rain);
+
+        Serial.print("Snowfall: ");
+        Serial.println(hourly[i].snowfall);
+
+        Serial.print("Cloud cover: ");
+        Serial.println(hourly[i].cloudCover);
+
+        Serial.print("Wind speed: ");
+        Serial.println(hourly[i].windSpeed);
+
+        Serial.print("Wind direction: ");
+        Serial.println(hourly[i].windDirection);
+
+        Serial.print("Wind gusts: ");
+        Serial.println(hourly[i].windGusts);
+
+        Serial.println();
+    }
+
+    printLocalTime();
+
+    // Add physical plot/display code here.
 }
+
 void handleWiFi() {
     const bool connected = WiFi.status() == WL_CONNECTED;
 
     if (connected != wasConnected) {
         wasConnected = connected;
-
         if (connected) {
             Serial.print("WiFi connected, IP: ");
             Serial.println(WiFi.localIP());
@@ -224,8 +240,7 @@ void handleWiFi() {
         }
     }
 
-    if (!connected &&
-        static_cast<uint32_t>(millis() - lastWifiAttempt) >= WIFI_RETRY_MS) {
+    if (!connected && static_cast<uint32_t>(millis() - lastWifiAttempt) >= WIFI_RETRY_MS) {
         lastWifiAttempt = millis();
         Serial.println("Connecting to WiFi...");
         WiFi.begin(WIFI_SSID, WIFI_PASS);
@@ -245,41 +260,42 @@ void setup() {
         delay(500);
         Serial.print(".");
     }
-
-    testOpenMeteoConnection();
+    Serial.println();
+    Serial.println("WiFi connected");
 
     //weather.begin(secureClient);   // location, timezone from config
     //weather.setCACert(rootCA);
 
     // No CA certificate is loaded in this example. Use setCACert() for production.
     secureClient.setInsecure();
+
+    //Serial.println("Calling weather.begin()");
     weather.begin(secureClient);
+    //Serial.println("weather.begin() completed");
+
     weather.setTimeout(OpenMeteoAppConfig::HTTP_TIMEOUT_MS);
 
-    localDateTime.configureTimeSync(
+    timeData.configureTimeSync(
         OpenMeteoAppConfig::NTP_SERVER,
         OpenMeteoAppConfig::TZ_INFO,
         OpenMeteoAppConfig::TIME_SYNC_INTERVAL_MS);
 
-    /*UPDATE TASK*/
-    const uint32_t now = millis();
-    weatherGet.setNextFetchTimes(
-        now,
-        now + OpenMeteoAppConfig::INITIAL_HOURLY_DELAY_MS,
-        now + OpenMeteoAppConfig::INITIAL_DAILY_DELAY_MS);
-
-    Serial.println("Weather service initialized");
+    Serial.println("Weather and time service initialized");
 }
 void loop() {
     handleWiFi();
 
-    if (WiFi.status() == WL_CONNECTED) {
-        localDateTime.updateTimeSync();
-
-        weatherGet.updateCurrentWeather();
-        weatherGet.updateHourlyWeather();
-        weatherGet.updateDailyWeather();
+    if (WiFi.status() != WL_CONNECTED) {
+        return;
     }
 
-    updateDisplay();
+    timeData.updateTimeSync();
+
+    //Serial.println("Calling updateAllWeatherData()");
+    weatherData.updateAllWeatherData(true, true, true);
+    //Serial.println("updateAllWeatherData() completed");
+
+    PlotCurrentWeatherAndTime();
+    PlotHourlyWeatherAndTime();
+    PlotDailyWeatherAndTime();
 }

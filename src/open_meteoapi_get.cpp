@@ -5,19 +5,12 @@
  Documentation: https://open-meteo.com/en/docs
 */
 #include "open_meteoapi_get.h"
+#include <open_meteoapi_print.h>
 
 #include <WiFi.h>
 #include <time.h>
 #include <esp_sntp.h>
 #include <stdio.h>
-
-#ifdef CUSTOMCONFIG
-#include "open_meteoapi_custom_config.h"
-#else
-#include <open_meteoapi_config.h>
-#endif // CUSTOMCONFIG
-
-#include <open_meteoapi_print.h>
 
 bool LocalDateTime::isDue(uint32_t nextTimeSyncAt) const {
     if (nextTimeSyncAt == 0) {
@@ -146,6 +139,7 @@ bool LocalDateTime::formatLocalTime(char* buffer, size_t bufferSize, uint32_t ti
         static_cast<size_t>(written) < bufferSize;
 }
 
+/*----------------------------------------------------------------------------------------------------------------------*/
 
 void OpenMeteoGet::setNextFetchTimes(uint32_t currentFetchAt,uint32_t hourlyFetchAt,uint32_t dailyFetchAt) {
     _nextCurrentFetchAt = currentFetchAt;
@@ -172,7 +166,6 @@ void OpenMeteoGet::scheduleNextFetch(uint32_t& nextFetchAt,uint32_t fetchInterva
 
     nextFetchAt = millis() + interval;
 }
-
 
 bool OpenMeteoGet::isDue(uint32_t nextFetchAt) const {
     if (nextFetchAt == 0) {
@@ -364,7 +357,7 @@ void OpenMeteoGet::updateHourlyWeather() {
 
     const bool succeeded = updateWeatherData(
         _hourlyData,
-        OpenMeteoAppConfig::HOURLY_GET_COUNT,
+        OpenMeteoConfig::HOURLY_GET_COUNT,
         _nextHourlyFetchAt,
         OpenMeteoAppConfig::HOURLY_FETCH_INTERVAL_MS,
         OpenMeteoAppConfig::REQUEST_RETRY_INTERVAL_MS);
@@ -375,7 +368,7 @@ void OpenMeteoGet::updateHourlyWeather() {
         MeteoPrint::printHourly(
             Serial,
             _hourlyData,
-            OpenMeteoAppConfig::HOURLY_GET_COUNT);
+            OpenMeteoConfig::HOURLY_GET_COUNT);
     }
 }
 
@@ -388,7 +381,7 @@ void OpenMeteoGet::updateDailyWeather() {
 
     const bool succeeded = updateWeatherData(
         _dailyData,
-        OpenMeteoAppConfig::DAILY_GET_COUNT,
+        OpenMeteoConfig::DAILY_GET_COUNT,
         _nextDailyFetchAt,
         OpenMeteoAppConfig::DAILY_FETCH_INTERVAL_MS,
         OpenMeteoAppConfig::REQUEST_RETRY_INTERVAL_MS);
@@ -399,7 +392,7 @@ void OpenMeteoGet::updateDailyWeather() {
         MeteoPrint::printDaily(
             Serial,
             _dailyData,
-            OpenMeteoAppConfig::DAILY_GET_COUNT);
+            OpenMeteoConfig::DAILY_GET_COUNT);
     }
 }
 
@@ -415,7 +408,7 @@ void OpenMeteoGet::updateAllWeatherData(bool current, bool hourly, bool daily) {
     if (hourly && isDue(_nextHourlyFetchAt)) {
         _hasHourlyWeatherData = updateWeatherData(
             _hourlyData,
-            OpenMeteoAppConfig::HOURLY_GET_COUNT,
+            OpenMeteoConfig::HOURLY_GET_COUNT,
             _nextHourlyFetchAt,
             OpenMeteoAppConfig::HOURLY_FETCH_INTERVAL_MS,
             OpenMeteoAppConfig::REQUEST_RETRY_INTERVAL_MS);
@@ -424,7 +417,7 @@ void OpenMeteoGet::updateAllWeatherData(bool current, bool hourly, bool daily) {
     if (daily && isDue(_nextDailyFetchAt)) {
         _hasDailyWeatherData = updateWeatherData(
             _dailyData,
-            OpenMeteoAppConfig::DAILY_GET_COUNT,
+            OpenMeteoConfig::DAILY_GET_COUNT,
             _nextDailyFetchAt,
             OpenMeteoAppConfig::DAILY_FETCH_INTERVAL_MS,
             OpenMeteoAppConfig::REQUEST_RETRY_INTERVAL_MS);

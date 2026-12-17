@@ -14,17 +14,15 @@
 #else
 	#include "WProgram.h"
 #endif
-
-
-#include <JsonListener.h>
-#include <WiFiClientSecure.h>
-#include <HTTPClient.h>
-
 #ifdef CUSTOMCONFIG
 #include "open_meteoapi_custom_config.h"
 #else
 #include <open_meteoapi_config.h>
 #endif // CUSTOMCONFIG
+
+#include <JsonListener.h>
+#include <WiFiClientSecure.h>
+#include <HTTPClient.h>
 
 
 class OpenMeteoJsonListener;
