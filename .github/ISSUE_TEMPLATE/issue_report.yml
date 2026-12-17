@@ -1,0 +1,35 @@
+name: Issue report
+description: Report a bug, ask a question, or suggest an improvement.
+title: "[Issue]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before submitting, attach the configuration used by your project. Issues are public, so remove Wi-Fi passwords, API keys, tokens, and other secrets first.
+  - type: dropdown
+    id: issue_type
+    attributes:
+      label: What kind of issue is this?
+      options:
+        - Bug report
+        - Question
+        - Feature request
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Describe the issue or request
+      description: Include what you expected and what happened, if applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: configuration
+    attributes:
+      label: Configuration file (required)
+      description: Attach your open_meteoapi_custom_config.h, or src/open_meteoapi_config.h if you use the defaults. You can also paste its contents here.
+      placeholder: Attach the file or paste the configuration here. Remove secrets first.
+    validations:
+      required: true
