@@ -51,7 +51,7 @@ enum class DisplayPhase {
     Weather
 };
 // Weather contains Daily and Hourly
-// so displays Clock -> Current -> Daily -> Hourly -> Clock -> ...
+// Clock -> Current -> Clock -> Hourly -> Clock -> Daily -> Clock -> ...
 
 WeatherRequestMode displayedWeatherMode = WeatherRequestMode::Daily;
 WeatherRequestMode weatherModeAfterClock = WeatherRequestMode::Daily;
@@ -59,8 +59,8 @@ DisplayPhase displayPhase = DisplayPhase::Clock;
 uint32_t displayUntil = 0;
 
 bool timePrinted = false;
-static const uint32_t CLOCK_SCREEN_DURATION_MS = 10000;
-static const uint32_t WEATHER_SCREEN_DURATION_MS = 10000;
+static const uint32_t CLOCK_SCREEN_DURATION_MS = 5000UL;
+static const uint32_t WEATHER_SCREEN_DURATION_MS = 5000UL;
 
 // Show Clock and Weather data
 bool showClockScreen() {
