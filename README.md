@@ -101,7 +101,7 @@ for more information visit about unit and location go to [Open-Meteo Weather For
 1. Install [Arduino IDE 2](https://www.arduino.cc/en/software/) or the arduino framework in platformIO and use coding software of you choice (eg Visual Micro, PlatformIO, ...) 
 2. install the [arduino ESP core files](https://github.com/espressif/arduino-esp32) in arduino IDE or manualy.
 3. Install the [JsonStreamingParser](https://github.com/podaen/json-streaming-parser)  dependency for low-memory streaming behavior, download and install it as a ZIP library.
-4. Install this library by selecting **Sketch → Include Library → Add .ZIP Library…** and choosing the Open-Meteo library ZIP.
+4. Install this library by selecting **Sketch → Include Library → Add .ZIP Library…** and choosing the Open-Meteo library ZIP or using the IDE library manager.
 5. Include `<open_meteoapi.h>` in your sketch.
 6. For HTTPS certificate verification, create the certificate header described below, call `weather.setCACert(rootCA)`, and synchronize the ESP32 clock after Wi-Fi connects.
 
