@@ -8,8 +8,15 @@ For heavily tasks you can choose from [subscription plan](https://open-meteo.com
 
 ## How to use. 
 
-In short Call updateWeatherData(true, false, false); and after PlotCurrentWeatherAndTime();
+In short Call updateTimeSync or "updateWeather" to update time and weather data. It will use cache data, refresh or retry using default settings in default config settings. 
+Reliable data can be checked in sketch ([see example](https://github.com/podaen/open-meteoapi/tree/master/examples)).
 
+        LocalDateTime timeData;
+        open_meteoapi weather;
+        OpenMeteoGet weatherData(weather);
+
+        timeData.updateTimeSync(); //ntp server
+        weatherData.updateAllWeatherData(false, true, true); //current, hourly, daily
 
 1.  To make your personal configuration, Copy [open_meteoapi_config.h](https://github.com/podaen/open-meteoapi/blob/master/src/open_meteoapi_config.h) to YOUR PROJECT FOLDER and rename it to open_meteoapi_custom_config.h 
 
@@ -83,11 +90,11 @@ for more information visit about unit and location go to [Open-Meteo Weather For
         static const char* const TZ_INFO = "CET-1CEST,M3.5.0,M10.5.0/3";
         static const uint32_t TIME_SYNC_INTERVAL_MS = 86400000UL;
 
-7.  Enabling the data you want to access by setting the fields to "true", this is done in this library (not the open-meteo website)
+7.  Enabling the data you want to access by setting the fields to "true", this is done within this library (not the open-meteo website).
 
         static const VariableOption CURRENT_FIELDS[] = {
-            { "temperature_2m", +true@@ },
-            { "apparent_temperature", +false@@ },
+            { "temperature_2m", true },
+            { "apparent_temperature", false },
 
 8.  Enter your personal wifi creditentials in sketch
 
