@@ -1,14 +1,18 @@
 # Open-Meteo ESP32 library
 
-This is a non-blocking library to get the weather data hourly, daily, current, time, date, day and month. It will download the information and updated when needed automaticly.
+This is a non-blocking library to get the weather data hourly, daily, current, time, date, day and month. The library downloads, use cache data, refresh or retry when request fails.
 
-The required data can be adapted in the open_meteoapi_config.h header file located in the /src folder. if you want to keep updates and keep your settings, copy the header "open_meteoapi_config.h" to your project folder and rename it to "open_meteoapi_custom_config.h".
+It supports all esp boards supported in the esp-arduino core. 
+
+The required data can be adapted in the open_meteoapi_config.h header file located in the /src folder. 
+
+if you want to keep updates and keep your settings saved, copy the "open_meteoapi_config.h" to your project folder and rename it to "open_meteoapi_custom_config.h".
 
 For heavily tasks you can choose from [subscription plan](https://open-meteo.com/en/pricing) and adapt the config. 
 
 ## How to use. 
 
-In short Call updateTimeSync or "updateWeather" to update time and weather data. It will use cache data, refresh or retry using default settings in default config settings. 
+In short Call updateTimeSync and "updateAllWeatherData" to update time and weather data. It descide according to the settings in the config to download or using cach data
 Reliable data can be checked in sketch ([see example](https://github.com/podaen/open-meteoapi/tree/master/examples)).
 
         LocalDateTime timeData;
