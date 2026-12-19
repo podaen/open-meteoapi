@@ -359,6 +359,11 @@ String open_meteoapi::makeUrl(const char* section, const char* variables, uint8_
         url += String(count);
     }
 
+    if (OpenMeteoConfig::OPEN_METEO_API_KEY[0] != '\0') {
+        url += "&apikey=";
+        url += encode(OpenMeteoConfig::OPEN_METEO_API_KEY);
+    }
+
     return url;
 }
 

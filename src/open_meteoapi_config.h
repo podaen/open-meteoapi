@@ -33,6 +33,8 @@ namespace OpenMeteoConfig {
     static const char* const CELL_SELECTION = "land";
     static const char* const MODEL = "";
 
+    static const char* const OPEN_METEO_API_KEY = "";
+
     // Requested weather variables
     struct VariableOption {
         const char* name;
