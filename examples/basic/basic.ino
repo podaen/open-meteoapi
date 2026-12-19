@@ -72,6 +72,8 @@ void PlotCurrentWeatherAndTime() {
 
     const OpenMeteoCurrentData& current = weatherData.currentData();
 
+    //MeteoPrint::printCurrent(Serial, current);//prints evrything that is enabled in the config
+
     Serial.println();
     Serial.println("Plot Current weather data:");
 
@@ -124,6 +126,8 @@ void PlotDailyWeatherAndTime() {
     for (uint8_t i = 0; i < OpenMeteoAppConfig::DAILY_DISPLAY_COUNT; ++i) {//OpenMeteoConfig::DAILY_GET_COUNT
         const OpenMeteoDailyData* daily = weatherData.dailyData();
 
+        //MeteoPrint::printDaily(Serial,daily,OpenMeteoAppConfig::DAILY_DISPLAY_COUNT);//prints evrything that is enabled in the config
+
         Serial.print("Day ");
         Serial.println(i + 1);
 
@@ -171,6 +175,8 @@ void PlotHourlyWeatherAndTime() {
 
     for (uint8_t i = 0; i < OpenMeteoAppConfig::HOURLY_DISPLAY_COUNT; ++i) {//OpenMeteoConfig::HOURLY_GET_COUNT
         const OpenMeteoHourlyData* hourly = weatherData.hourlyData();
+
+        //MeteoPrint::printHourly(Serial,hourly,OpenMeteoAppConfig::HOURLY_DISPLAY_COUNT);//prints evrything that is enabled in the config
 
         Serial.print("Hour ");
         Serial.println(i + 1);
