@@ -1,8 +1,8 @@
 # Open-Meteo ESP32 library
 
-This is a non-blocking library to get the weather data hourly, daily, current, time, date and day. The required data can be adapted in the open_meteoapi_config.h header file located in the /src folder. if you want to keep updates and keep your settings, copy the header "open_meteoapi_config.h" to your project folder and rename it to "open_meteoapi_custom_config.h".
+This is a non-blocking library to get the weather data hourly, daily, current, time, date, day and month. It will download the information and updated when needed automaticly.
 
-The library scheduls the data for you. You only have to make your display layout and the data will be updated.
+The required data can be adapted in the open_meteoapi_config.h header file located in the /src folder. if you want to keep updates and keep your settings, copy the header "open_meteoapi_config.h" to your project folder and rename it to "open_meteoapi_custom_config.h".
 
 For heavily tasks you can choose from [subscription plan](https://open-meteo.com/en/pricing) and adapt the config. 
 
@@ -15,8 +15,29 @@ Reliable data can be checked in sketch ([see example](https://github.com/podaen/
         open_meteoapi weather;
         OpenMeteoGet weatherData(weather);
 
+        //in loop update data when needed
         timeData.updateTimeSync(); //ntp server
-        weatherData.updateAllWeatherData(false, true, true); //current, hourly, daily
+        weatherData.updateAllWeatherData(true, false, false); //current, hourly, daily
+        //or
+        weatherData.updateCurrentWeather();
+        weatherData.updateHourlyWeather();
+        weatherData.updateDailyWeather();
+
+        Get data if available
+        if (!weatherGet.hasCurrentWeatherData()) {
+			return false;
+		}
+        const OpenMeteoCurrentData& current = weatherData.currentData();
+
+        //prints evrything that is set to true in the config.h
+        MeteoPrint::printCurrent(Serial, current);
+
+        //Send value to display
+        float value = 0.0f;
+        value = current.rain;
+        char text[32];
+        snprintf(text,sizeof(text),"Rain: %.0f mm",value); //formating to %.0f mm" (eg. "2 mm")
+        tft.drawString(text, tft.width() / 2, tft.height() - 18 - 12); //send to display
 
 1.  To make your personal configuration, Copy [open_meteoapi_config.h](https://github.com/podaen/open-meteoapi/blob/master/src/open_meteoapi_config.h) to YOUR PROJECT FOLDER and rename it to open_meteoapi_custom_config.h 
 
