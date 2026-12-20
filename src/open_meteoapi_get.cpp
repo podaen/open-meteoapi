@@ -27,8 +27,8 @@ void LocalDateTime::updateTimeSync(const char* ntpServer, const char* timeZoneIn
 
         _timeSynchronized = true;
 
-        Serial.println("Time synchronized");
-        Serial.println();
+        D_println("Time synchronized");
+        D_println();
     }
 
     if (WiFi.status() != WL_CONNECTED ||
@@ -36,7 +36,7 @@ void LocalDateTime::updateTimeSync(const char* ntpServer, const char* timeZoneIn
         return;
     }
 
-    Serial.println("Synchronizing time with NTP server...");
+    D_println("Synchronizing time with NTP server...");
     configTzTime(timeZoneInfo, ntpServer);
 
     _nextTimeSyncAt = millis() + syncIntervalMs;
@@ -180,18 +180,18 @@ OpenMeteoGet::OpenMeteoGet(open_meteoapi& weather)
 }
 
 bool OpenMeteoGet::getCurrentWeather(OpenMeteoCurrentData& data) {
-    Serial.println();
-    Serial.println("Starting current weather request...");
+    D_println();
+    D_println("Starting current weather request...");
 
     const uint32_t started = millis();
     const int result = _weather.getCurrent(&data);
 
-    Serial.printf(
+    D_printf(
         "Current weather request returned after %lu ms\n",
         static_cast<unsigned long>(millis() - started));
 
     if (result != 0) {
-        Serial.printf(
+        D_printf(
             "Current weather request failed (%d): %s\n",
             result,
             _weather.lastErrorMessage());
@@ -200,7 +200,7 @@ bool OpenMeteoGet::getCurrentWeather(OpenMeteoCurrentData& data) {
     }
 
     if (data.time[0] == '\0') {
-        Serial.println("Current weather request returned no data");
+        D_println("Current weather request returned no data");
         return false;
     }
 
@@ -210,22 +210,22 @@ bool OpenMeteoGet::getCurrentWeather(OpenMeteoCurrentData& data) {
 bool OpenMeteoGet::getHourlyWeather(OpenMeteoHourlyData* data,uint8_t count) {
 
     if (data == nullptr || count == 0) {
-        Serial.println("Hourly weather request has invalid output data");
+        D_println("Hourly weather request has invalid output data");
         return false;
     }
 
-    Serial.println();
-    Serial.println("Starting hourly weather request...");
+    D_println();
+    D_println("Starting hourly weather request...");
 
     const uint32_t started = millis();
     const int result = _weather.getHourly(data, count);
 
-    Serial.printf(
+    D_printf(
         "Hourly weather request returned after %lu ms\n",
         static_cast<unsigned long>(millis() - started));
 
     if (result != 0) {
-        Serial.printf(
+        D_printf(
             "Hourly weather request failed (%d): %s\n",
             result,
             _weather.lastErrorMessage());
@@ -234,7 +234,7 @@ bool OpenMeteoGet::getHourlyWeather(OpenMeteoHourlyData* data,uint8_t count) {
     }
 
     if (data[0].time[0] == '\0') {
-        Serial.println("Hourly weather request returned no data");
+        D_println("Hourly weather request returned no data");
         return false;
     }
 
@@ -244,22 +244,22 @@ bool OpenMeteoGet::getHourlyWeather(OpenMeteoHourlyData* data,uint8_t count) {
 bool OpenMeteoGet::getDailyWeather(OpenMeteoDailyData* data,uint8_t count) {
 
     if (data == nullptr || count == 0) {
-        Serial.println("Daily weather request has invalid output data");
+        D_println("Daily weather request has invalid output data");
         return false;
     }
 
-    Serial.println();
-    Serial.println("Starting daily weather request...");
+    D_println();
+    D_println("Starting daily weather request...");
 
     const uint32_t started = millis();
     const int result = _weather.getDaily(data, count);
 
-    Serial.printf(
+    D_printf(
         "Daily weather request returned after %lu ms\n",
         static_cast<unsigned long>(millis() - started));
 
     if (result != 0) {
-        Serial.printf(
+        D_printf(
             "Daily weather request failed (%d): %s\n",
             result,
             _weather.lastErrorMessage());
@@ -268,7 +268,7 @@ bool OpenMeteoGet::getDailyWeather(OpenMeteoDailyData* data,uint8_t count) {
     }
 
     if (data[0].date[0] == '\0') {
-        Serial.println("Daily weather request returned no data");
+        D_println("Daily weather request returned no data");
         return false;
     }
 
@@ -341,10 +341,11 @@ void OpenMeteoGet::updateCurrentWeather() {
 
     if (succeeded) {
         _hasCurrentWeatherData = true;
-
+#if DEBUG
         MeteoPrint::printCurrent(
             Serial,
             _currentData);
+#endif
     }
 }
 
@@ -364,11 +365,12 @@ void OpenMeteoGet::updateHourlyWeather() {
 
     if (succeeded) {
         _hasHourlyWeatherData = true;
-
+#if DEBUG
         MeteoPrint::printHourly(
             Serial,
             _hourlyData,
             OpenMeteoConfig::HOURLY_GET_COUNT);
+#endif
     }
 }
 
@@ -388,11 +390,12 @@ void OpenMeteoGet::updateDailyWeather() {
 
     if (succeeded) {
         _hasDailyWeatherData = true;
-
+#if DEBUG
         MeteoPrint::printDaily(
             Serial,
             _dailyData,
             OpenMeteoConfig::DAILY_GET_COUNT);
+#endif
     }
 }
 
