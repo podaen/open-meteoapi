@@ -116,11 +116,11 @@ for more information visit about unit and location go to [Open-Meteo Weather For
         static const uint32_t TIME_SYNC_INTERVAL_MS = 86400000UL;
 
 7.  Enabling the data you want to access by setting the fields to "true", this is done within this library (not the open-meteo website).
-```diff
+
         static const VariableOption CURRENT_FIELDS[] = {
-            { "temperature_2m", +true },
-            { "apparent_temperature", -false },
-```
+            { "temperature_2m", $${\color{green}true}$$ },
+            { "apparent_temperature", $${\color{red}false}$$ },
+
 8.  Enter your personal wifi creditentials in sketch
 
         /*Wi-Fi*/
