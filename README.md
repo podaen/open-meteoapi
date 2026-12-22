@@ -57,9 +57,9 @@ Try it! It doesn't take long. Install the [JsonStreamingParser](https://github.c
 
 ## To keep updates and your personal settings
 
-1.  To make your personal configuration, Copy [open_meteoapi_config.h](https://github.com/podaen/open-meteoapi/blob/master/src/open_meteoapi_config.h) to YOUR PROJECT FOLDER and rename it to open_meteoapi_custom_config.h 
+1.  Copy [open_meteoapi_config.h](https://github.com/podaen/open-meteoapi/blob/master/src/open_meteoapi_config.h) to YOUR PROJECT FOLDER and rename it to open_meteoapi_custom_config.h 
 
-2.  Remove those lines from custom configuration file in your project folder
+2.  Remove those lines from CUSTOM configuration file in your project folder
 
         #pragma once
         #ifndef OPEN_METEOAPI_CONFIG_H
@@ -92,8 +92,7 @@ Try it! It doesn't take long. Install the [JsonStreamingParser](https://github.c
 
         //#define CUSTOMCONFIG;//To keep updates and custom configuration
 
-5.  Change your location, timezone and units in your open_meteoapi_custom_config.h. 
-for more information visit about unit and location go to [Open-Meteo Weather Forecast API docs](https://open-meteo.com/en/docs)
+5.  Change your location, timezone and units. For more info go to [Open-Meteo Weather Forecast API docs](https://open-meteo.com/en/docs)
 
         #pragma once
         #ifndef OPEN_METEOAPI_CUSTOM_CONFIG_H
@@ -120,7 +119,7 @@ for more information visit about unit and location go to [Open-Meteo Weather For
         static const char* const CELL_SELECTION = "land";
         static const char* const MODEL = "";
 
- 6. To sync time, scroll down and adjust your location (see at the end of the config.h) Here the list of the [timezone strings](https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv) 
+ 6. To sync time, scroll down and adjust your location. Here the list of the [timezone strings](https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv) 
 
         namespace OpenMeteoAppConfig {
 
@@ -140,6 +139,8 @@ for more information visit about unit and location go to [Open-Meteo Weather For
         /*Wi-Fi*/
         const char* WIFI_SSID = "YOUR_SSID";//YOUR_SSID
         const char* WIFI_PASS = "YOUR_PASSWORD";//YOUR_PASSWORD
+
+9.  Your done 
 
 
 ## How to install
