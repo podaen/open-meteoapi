@@ -10,33 +10,41 @@ if you want to keep updates and keep your settings saved, copy the "open_meteoap
 
 For heavily tasks you can choose from [subscription plan](https://open-meteo.com/en/pricing) and adapt the config. 
 
-## How to use. 
+## How this works? 
 
-The only thing needed is call updateTimeSync and "updateAllWeatherData" to manage time and weather data.
-Reliable data can be checked before using in you sketch.
+The only thing needed is call "updateTimeSync" and "updateAllWeatherData" to manage, time and weather data.
+Reliable data can be checked.
 
+        //Classes
+        /*--------*/
         LocalDateTime timeData;
         open_meteoapi weather;
         OpenMeteoGet weatherData(weather);
 
-        //in loop update data when needed
-        timeData.updateTimeSync(); //ntp server
-        weatherData.updateAllWeatherData(true, false, false); //current, hourly, daily
-        //or
-        weatherData.updateCurrentWeather();
-        weatherData.updateHourlyWeather();
-        weatherData.updateDailyWeather();
 
-        Get data if available
-        if (!weatherGet.hasCurrentWeatherData()) {
-			return false;
-		}
+        void loop() {
+            timeData.updateTimeSync(); //ntp server
+            weatherData.updateAllWeatherData(true, false, false); //current, hourly, daily
+            //or
+            weatherData.updateCurrentWeather();
+            weatherData.updateHourlyWeather();
+            weatherData.updateDailyWeather();
+        }
+
+
+        //Get data if available
+        /*----------------------*/
+        if (!weatherGet.hasCurrentWeatherData()) {return false;}
         const OpenMeteoCurrentData& current = weatherData.currentData();
 
+
         //prints evrything that is set to true in the config.h
+        /*---------------------------------------------------*/
         MeteoPrint::printCurrent(Serial, current);
 
+
         //Send value to display
+        /*--------------------*/
         float value = 0.0f;
         value = current.rain;
         char text[32];
@@ -44,10 +52,10 @@ Reliable data can be checked before using in you sketch.
         tft.drawString(text, tft.width() / 2, tft.height() - 18 - 12); //send to display
 
 
-Try it! It doesn't take long. use an ([example](https://github.com/podaen/open-meteoapi/tree/master/examples)) and change you wifi creditentials.
+Try it! It doesn't take long. Install the [JsonStreamingParser](https://github.com/podaen/json-streaming-parser) dependency, Use an [example](https://github.com/podaen/open-meteoapi/tree/master/examples) and change you wifi creditentials.
 
 
-## config for procuction
+## To keep updates and your personal settings
 
 1.  To make your personal configuration, Copy [open_meteoapi_config.h](https://github.com/podaen/open-meteoapi/blob/master/src/open_meteoapi_config.h) to YOUR PROJECT FOLDER and rename it to open_meteoapi_custom_config.h 
 
