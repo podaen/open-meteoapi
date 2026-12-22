@@ -12,8 +12,8 @@ For heavily tasks you can choose from [subscription plan](https://open-meteo.com
 
 ## How to use. 
 
-In short Call updateTimeSync and "updateAllWeatherData" to update time and weather data. It descide according to the settings in the config to download or using cach data
-Reliable data can be checked in sketch ([see example](https://github.com/podaen/open-meteoapi/tree/master/examples)).
+The only thing needed is call updateTimeSync and "updateAllWeatherData" to manage time and weather data.
+Reliable data can be checked before using in you sketch.
 
         LocalDateTime timeData;
         open_meteoapi weather;
@@ -42,6 +42,12 @@ Reliable data can be checked in sketch ([see example](https://github.com/podaen/
         char text[32];
         snprintf(text,sizeof(text),"Rain: %.0f mm",value); //formating to %.0f mm" (eg. "2 mm")
         tft.drawString(text, tft.width() / 2, tft.height() - 18 - 12); //send to display
+
+
+Try it! It doesn't take long. use an ([example](https://github.com/podaen/open-meteoapi/tree/master/examples)) and change you wifi creditentials.
+
+
+## config for procuction
 
 1.  To make your personal configuration, Copy [open_meteoapi_config.h](https://github.com/podaen/open-meteoapi/blob/master/src/open_meteoapi_config.h) to YOUR PROJECT FOLDER and rename it to open_meteoapi_custom_config.h 
 
