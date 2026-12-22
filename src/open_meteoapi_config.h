@@ -30,16 +30,16 @@
 #endif
 
 namespace OpenMeteoConfig {
-    // Location
+    // Location, search and copy from https://open-meteo.com/en/docs
     static const float LATITUDE = 50.741f;
     static const float LONGITUDE = 4.0067f;
     static const char* const ELEVATION = "auto";
 
-    // Time and forecast range
+    // Time and forecast range, for timezone see https://open-meteo.com/en/docs
     static const char* const TIMEZONE = "Europe/Berlin";
     static const char* const TIME_FORMAT = "iso8601";
-    static const uint8_t HOURLY_GET_COUNT = 8;   //Download Hourly weather (max 48)
-    static const uint8_t DAILY_GET_COUNT = 1; // download daiy forcast
+    static const uint8_t HOURLY_GET_COUNT = 8;   //how many hour to download (max 48)
+    static const uint8_t DAILY_GET_COUNT = 1; // how many days forcast to download
     static const uint8_t DAILY_PAST_GET_COUNT = 0; //past days
 
     // Units and optional API selections
@@ -165,6 +165,7 @@ namespace OpenMeteoAppConfig {
         const char* timezone;
     };
 
+    //Multi Location, see https://open-meteo.com/en/docs
     static const AppWeatherLocation LOCATIONS[] = {
         { "London", 51.5074f, -0.1278f, "Europe/London" },
         { "New York", 40.7128f, -74.0060f, "America/New_York" },
@@ -174,10 +175,10 @@ namespace OpenMeteoAppConfig {
     static const uint8_t LOCATION_COUNT =
         sizeof(LOCATIONS) / sizeof(LOCATIONS[0]);
 
-    // Device clock settings. Not Open-Meteo API configuration.
+    // Device clock settings. Not Open-Meteo API configuration. 
     static const char* const NTP_SERVER = "pool.ntp.org";
-    static const char* const TZ_INFO = "CET-1CEST,M3.5.0,M10.5.0/3";
-    static const uint32_t TIME_SYNC_INTERVAL_MS = 86400000UL;
+    static const char* const TZ_INFO = "CET-1CEST,M3.5.0,M10.5.0/3"; //search your time zone and copy and replace  https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv
+    static const uint32_t TIME_SYNC_INTERVAL_MS = 86400000UL; //once a day
 
     static const char* const DAYS_OF_THE_WEEK[7] = {
     "Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"
@@ -189,13 +190,16 @@ namespace OpenMeteoAppConfig {
     };
 
     // Application weather polling. Not API query configuration.
-    static const uint32_t INITIAL_HOURLY_DELAY_MS = 10000UL;
-    static const uint32_t INITIAL_DAILY_DELAY_MS = 20000UL;
-    static const uint32_t CURRENT_FETCH_INTERVAL_MS = 300000UL;
-    static const uint32_t HOURLY_FETCH_INTERVAL_MS = 900000UL;
-    static const uint32_t DAILY_FETCH_INTERVAL_MS = 3600000UL;
-    static const uint32_t REQUEST_RETRY_INTERVAL_MS = 10000UL;
-    static const uint32_t LOCATION_ROTATION_INTERVAL_MS = 30000UL;
+    static const uint32_t INITIAL_HOURLY_DELAY_MS = 10000UL; // on boot esp
+    static const uint32_t INITIAL_DAILY_DELAY_MS = 20000UL;  // on boot esp
+
+    static const uint32_t CURRENT_FETCH_INTERVAL_MS = 300000UL; //download interval
+    static const uint32_t HOURLY_FETCH_INTERVAL_MS = 900000UL; //download interval
+    static const uint32_t DAILY_FETCH_INTERVAL_MS = 3600000UL; //download interval
+
+    static const uint32_t REQUEST_RETRY_INTERVAL_MS = 10000UL; //on fail request
+
+    static const uint32_t LOCATION_ROTATION_INTERVAL_MS = 30000UL; // change location interval
 
     //API query configuration
     //static const uint32_t WEATHER_REQUEST_INTERVAL = 15UL * 60UL * 1000UL;//part of main open_meteoapi.h (not Application weather polling )
