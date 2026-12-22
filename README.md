@@ -128,7 +128,7 @@ Try it! It doesn't take long. Install the [JsonStreamingParser](https://github.c
         static const char* const TZ_INFO = "CET-1CEST,M3.5.0,M10.5.0/3";
         static const uint32_t TIME_SYNC_INTERVAL_MS = 86400000UL;
 
-7.  Enabling the data you want to access by setting the fields to "true", this is done within this library (not the open-meteo website).
+7.  Enabling the data you want by setting the fields to "true", this is done within this library (not the open-meteo website).
 
         static const VariableOption CURRENT_FIELDS[] = {
             { "temperature_2m", true }, // Active
@@ -216,7 +216,7 @@ You do not create or sign a certificate yourself. Download the public root CA ce
 
 Do not call `secureClient.setInsecure()`: it turns off certificate verification. If TLS reports that the certificate format is invalid, check for incorrect PEM boundary hyphens, missing certificate body lines, or extra text copied into the string.
 
-## Set up the forecast in Open-Meteo Docs
+## Set up the forecast
 
 Forecast requests are configured in `src/open_meteoapi_config.h`. Edit the `OpenMeteoConfig` values in that file before compiling the sketch. The configuration controls the location, timezone, forecast range, units, optional API selections, and the weather variables included in current, hourly, and daily requests.
 
