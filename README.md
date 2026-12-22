@@ -106,7 +106,7 @@ for more information visit about unit and location go to [Open-Meteo Weather For
         static const char* const CELL_SELECTION = "land";
         static const char* const MODEL = "";
 
- 6. To sync time, scroll down and adjust your location (see at the end of the config.h)
+ 6. To sync time, scroll down and adjust your location (see at the end of the config.h) Here the list of the [timezone strings](https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv) 
 
         namespace OpenMeteoAppConfig {
 
@@ -116,11 +116,11 @@ for more information visit about unit and location go to [Open-Meteo Weather For
         static const uint32_t TIME_SYNC_INTERVAL_MS = 86400000UL;
 
 7.  Enabling the data you want to access by setting the fields to "true", this is done within this library (not the open-meteo website).
-
+```diff
         static const VariableOption CURRENT_FIELDS[] = {
-            { "temperature_2m", true },
-            { "apparent_temperature", false },
-
+            { "temperature_2m", +true },
+            { "apparent_temperature", -false },
+```
 8.  Enter your personal wifi creditentials in sketch
 
         /*Wi-Fi*/
