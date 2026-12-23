@@ -235,6 +235,8 @@ The API docs list the available hourly and daily variables. To find meanings for
 
 ## The output from the example sketch looks like this:
 
+Use MeteoPrint::printCurrent(Serial, *); // *current, hourly or daily to print evrything that you enabled in config.h
+
     Opening port
     Port open
     HTTPS connection succeeded
